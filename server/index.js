@@ -68,7 +68,18 @@ io.on('connection', socket => {
     if (seat && seat.token !== token) return socket.emit('errorMessage', `${seat.name} already has this seat. Choose the other name or a different room.`);
     if (!seat && r.players.length >= 2) return socket.emit('errorMessage', 'Both seats are taken. Choose a different room.');
     if (seat) {
-      if (seat.socketId !== socket.id && seat.online) return socket.emit('errorMessage', 'This seat is open in another tab. Close it before rejoining.');
+      if (seat.socketId !== socket.id && seat.online) {
+        // A refresh can arrive before a proxy notices the old transport closed.
+        // The same private seat token may replace that connection, never the hand.
+        const previous = io.sockets.sockets.get(seat.socketId);
+        if (previous) {
+          previous.to(code).emit('voiceSignal', { type: 'hangup' });
+          previous.emit('errorMessage', 'Your seat moved to another tab. Continue playing there, or rejoin here.');
+          previous.data.room = null;
+          previous.leave(code);
+          previous.disconnect(true);
+        }
+      }
       seat.socketId = socket.id; seat.online = true;
     } else { seat = { name, token, socketId: socket.id, online: true }; r.players.push(seat); }
     socket.join(code); socket.data.room = code; r.touched = Date.now();
@@ -129,7 +140,7 @@ setInterval(() => {
   for (const [code, r] of rooms) if (!r.players.some(p => p.online) && Date.now() - r.touched > 6 * 60 * 60 * 1000) { clearTimeout(r.timer); rooms.delete(code); }
 }, 60000).unref();
 const distDir = path.resolve(__dirname, '../dist');
-app.get('/health', (req, res) => res.json({ status: 'ok', edition: 'club-2026' }));
+app.get('/health', (req, res) => res.json({ status: 'ok', edition: 'club-2026', revision: 'reconnect-2' }));
 app.use(express.static(distDir));
 app.use((req, res, next) => {
   if (req.path.startsWith('/socket.io')) return next();

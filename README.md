@@ -22,7 +22,7 @@ npm run build
 npm start
 ```
 
-Open `http://localhost:4174`. For development use `npm run dev:full` and the Vite URL. To play together, choose different names and the same room code. A disconnected seat can be reclaimed in the same browser tab/session; a different session cannot take it over. Use a fresh room if changing devices.
+Open `http://localhost:4174`. For development use `npm run dev:full` and the Vite URL. To play together, choose different names and the same room code. A seat can be reclaimed in the same browser tab/session, even when a stale connection has not closed yet; a different session cannot take it over. Use a fresh room if changing devices.
 
 Render builds from main using `npm ci && npm run build`.
 

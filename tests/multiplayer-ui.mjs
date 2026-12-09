@@ -38,4 +38,4 @@ try{
  assert.deepEqual(await b.locator('.your-hand button').evaluateAll(cards=>cards.map(c=>c.getAttribute('aria-label'))),before);
  assert.deepEqual(errors,[]);
  console.log('PASS two-browser multiplayer: phone layout with connected voice, real WebRTC handshake, mic mute/unmute and cleanup, chat delivery, same-seat reload recovery, no browser exceptions.');
-}finally{await browser.close();}
+}catch(error){for(const [i,p] of pages.entries())console.log('Failure page',i,(await p.locator('body').innerText()).slice(-2500));throw error;}finally{await browser.close();}
