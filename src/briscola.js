@@ -108,7 +108,7 @@ function drawFor(game, winnerIndex) {
 }
 
 export function playCard(game, playerIndex, cardId) {
-  if (game.winner || game.turn !== playerIndex) return game;
+  if (game.winner || game.pendingTrick || ![0, 1].includes(playerIndex) || game.turn !== playerIndex) return game;
   const hand = game.hands[playerIndex];
   const idx = hand.findIndex((c) => c.id === cardId);
   if (idx < 0) return game;

@@ -3,6 +3,6 @@ services:
     name: pavel-sid-briscola
     env: node
     plan: free
-    buildCommand: npm install && npm run build
+    buildCommand: npm ci && npm run build
     startCommand: npm start
     autoDeploy: true

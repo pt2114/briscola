@@ -2,6 +2,9 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client';
 import { io } from 'socket.io-client';
 import { chooseBotCard, coachFeedback, coachMove, collectTrick, newGame, playCard } from './briscola.js';
+import { AnimatePresence, motion, MotionConfig } from 'motion/react';
+import { Card, Icon, Modal, Rules } from './ui.jsx';
+import { LEGENDS, legendById, readStored, writeStored } from './personality.js';
 import './styles.css';
 
 const SERVER_URL = import.meta.env.VITE_BRISCOLA_SERVER || window.location.origin;
@@ -90,241 +93,6 @@ function playSfx(kind, enabled = true) {
   setTimeout(() => gain.disconnect(), 1200);
 }
 
-const PAVEL_CHANTS = [
-  'Pablo El Diablo!',
-  'Pavel superstar!',
-  'Pavel rock and roll!',
-  'Pavel the navel takes the table!',
-];
-
-const SID_CHANTS = [
-  'Italian Stallion!',
-  'Djemba Djemba!',
-  "In the land of Uncle Sid’s!",
-  'Mr. Freeze!',
-  'Casanova',
-  'Sid has a big cock!',
-];
-
-function displayName(name) {
-  const n = String(name || '').toLowerCase();
-  if (n.includes('sid')) return { main: name, alias: Math.random() > 0.5 ? 'Italian Stallion' : 'Djemba Djembs' };
-  if (n.includes('pavel') || n.includes('pablo')) return { main: name, alias: Math.random() > 0.5 ? 'Pablo El Diablo' : 'Pavel the Navel' };
-  if (n.includes('computer')) return { main: name, alias: 'NonnaBot 3000' };
-  return { main: name, alias: 'Briscola bandit' };
-}
-
-function recordKey(players) {
-  return players.map((p) => String(p || '').trim().toLowerCase()).sort().join('::');
-}
-
-function emptyRecord(players) {
-  return {
-    players: [...players],
-    games: 0,
-    ties: 0,
-    wins: Object.fromEntries(players.map((p) => [p, 0])),
-    losses: Object.fromEntries(players.map((p) => [p, 0])),
-  };
-}
-
-function useLocalHeadToHead(game) {
-  const [records, setRecords] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('briscolaHeadToHeadRecords') || '{}'); }
-    catch { return {}; }
-  });
-  const seenResults = useRef(new Set());
-  const key = recordKey(game.players);
-
-  useEffect(() => {
-    if (!game.result || seenResults.current.has(game.id)) return;
-    seenResults.current.add(game.id);
-    setRecords((current) => {
-      const next = { ...current };
-      const record = next[key] || emptyRecord(game.players);
-      record.players = [...game.players];
-      record.games += 1;
-      for (const player of game.players) {
-        record.wins[player] ??= 0;
-        record.losses[player] ??= 0;
-      }
-      if (game.result.tie) record.ties += 1;
-      else {
-        const winner = game.players[game.result.winnerIndex];
-        const loser = game.players[game.result.loserIndex];
-        record.wins[winner] += 1;
-        record.losses[loser] += 1;
-      }
-      next[key] = record;
-      localStorage.setItem('briscolaHeadToHeadRecords', JSON.stringify(next));
-      return next;
-    });
-  }, [game.id, game.result, game.players, key]);
-
-  return records[key] || emptyRecord(game.players);
-}
-
-function PlayerBadge({ name, turn }) {
-  const label = useMemo(() => displayName(name), [name]);
-  return <div className="nameplate"><span>{label.main}</span><strong>{label.alias}</strong>{turn && <em>to play</em>}</div>;
-}
-
-function useSpecialStinger() {
-  const [stinger, setStinger] = useState(null);
-  const seen = useRef(new Set());
-  const currentGameId = useRef(null);
-  const clearTimer = useRef(null);
-  const stingerUntil = useRef(0);
-
-  useEffect(() => () => {
-    if (clearTimer.current) clearTimeout(clearTimer.current);
-  }, []);
-
-  function stingerImage(title) {
-    if (title === 'ACE OF SPADES') return '/ace-of-spades-pavel.jpg';
-    if (title === 'Pablo El Diablo!') return '/pablo-el-diablo.jpg';
-    if (title === 'Italian Stallion!') return '/italian-stallion.jpg';
-    if (title === 'Djemba Djemba!') return '/djemba-djemba.jpg';
-    if (title === "In the land of Uncle Sid’s!") return '/uncle-sids.jpg';
-    if (title === 'Mr. Freeze!') return '/mr-freeze.jpg';
-    return null;
-  }
-
-  function stingerAudio(title) {
-    if (title === 'ACE OF SPADES') return '/audio/ace-of-spades-chant.m4a';
-    if (title === 'Pablo El Diablo!') return '/audio/catchphrases/pablo-el-diablo.m4a';
-    if (title === 'Pavel superstar!') return '/audio/catchphrases/pavel-superstar.m4a';
-    if (title === 'Pavel rock and roll!') return '/audio/catchphrases/pavel-rock-and-roll.m4a';
-    if (title === 'Pavel the navel takes the table!') return '/audio/catchphrases/pavel-navel-table.m4a';
-    if (title === 'Italian Stallion!') return '/audio/catchphrases/italian-stallion.m4a';
-    if (title === 'Djemba Djemba!') return '/audio/catchphrases/djemba-djemba.m4a';
-    if (title === "In the land of Uncle Sid’s!") return '/audio/catchphrases/uncle-sids.m4a';
-    if (title === 'Mr. Freeze!') return '/audio/catchphrases/mr-freeze.m4a';
-    if (title === 'Casanova') return '/audio/catchphrases/casanova.m4a';
-    if (title === 'Sid has a big cock!') return '/audio/catchphrases/big-cock-alert.m4a';
-    if (title === 'He’s stacked!!!') return '/audio/reactions/stacked.m4a';
-    return null;
-  }
-
-  const flash = useCallback((title, subtitle = '', flavor = 'neutral', duration = 1000, options = {}) => {
-    const now = Date.now();
-    if (!options.replace && now < stingerUntil.current) return false;
-    if (clearTimer.current) clearTimeout(clearTimer.current);
-    stingerUntil.current = now + duration + 120;
-    setStinger({ title, subtitle, flavor, image: stingerImage(title) });
-    playMediaAudio(stingerAudio(title));
-    clearTimer.current = setTimeout(() => {
-      setStinger(null);
-      stingerUntil.current = 0;
-    }, duration);
-    return true;
-  }, []);
-
-  const bigScoreLine = useCallback((playerName, points) => {
-    const isSid = String(playerName || '').toLowerCase().includes('sid');
-    const lines = isSid ? SID_CHANTS : PAVEL_CHANTS;
-    const line = lines[Math.floor(Math.random() * lines.length)];
-    flash(line, `${points} point trick`, isSid ? 'sid' : 'pavel', 1600);
-  }, [flash]);
-
-  const playCoinShower = useCallback(() => {
-    const ctx = getAudioContext();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    const master = ctx.createGain();
-    master.gain.setValueAtTime(0.0001, now);
-    master.gain.exponentialRampToValueAtTime(0.22, now + 0.02);
-    master.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
-    master.connect(ctx.destination);
-
-    Array.from({ length: 12 }, (_, i) => {
-      const t = now + i * 0.055;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = i % 3 === 0 ? 'triangle' : 'sine';
-      osc.frequency.setValueAtTime(980 + (i % 6) * 145, t);
-      osc.frequency.exponentialRampToValueAtTime(520 + (i % 5) * 85, t + 0.16);
-      gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.exponentialRampToValueAtTime(0.075, t + 0.008);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
-      osc.connect(gain).connect(master);
-      osc.start(t);
-      osc.stop(t + 0.2);
-    });
-
-    setTimeout(() => master.disconnect(), 1800);
-  }, []);
-
-  const stackedReaction = useCallback(() => {
-    if (flash('He’s stacked!!!', '', 'stacked', 1200, { replace: true })) playCoinShower();
-  }, [flash, playCoinShower]);
-
-  const watch = useCallback((game) => {
-    if (game.id && game.id !== currentGameId.current) {
-      currentGameId.current = game.id;
-      seen.current.clear();
-    }
-
-    for (const play of game.table || []) {
-      const key = `ace-${play.card.id}-${play.playerIndex}`;
-      if (play.card.id === 'A-spades' && !seen.current.has(key)) {
-        seen.current.add(key);
-        flash('ACE OF SPADES', '', 'neutral', 1500);
-      }
-    }
-
-    if (game.pendingTrick?.points > 14) {
-      const key = `big-${game.pendingTrick.wonBy}-${game.pendingTrick.points}-${game.pendingTrick.cards.map((p) => p.card.id).join('|')}`;
-      if (!seen.current.has(key)) {
-        seen.current.add(key);
-        bigScoreLine(game.players[game.pendingTrick.wonBy], game.pendingTrick.points);
-      }
-    }
-  }, [bigScoreLine, flash]);
-
-  return useMemo(() => ({ stinger, watch, stackedReaction }), [stinger, watch, stackedReaction]);
-}
-
-function Card({ card, onClick, disabled, showPoints, small, recommended }) {
-  if (!card) return <div className="card ghost" />;
-  if (card.hidden) return <div className={`card back ${small ? 'small' : ''}`}><span>PS</span></div>;
-  return (
-    <button className={`card ${card.color} ${small ? 'small' : ''} ${recommended ? 'recommended' : ''}`} onClick={onClick} disabled={disabled}>
-      <span className="corner">{card.rank}<br />{card.suitSymbol}</span>
-      <span className="pip">{card.suitSymbol}</span>
-      <span className="label">{card.suitLabel}</span>
-      {showPoints && <span className="points">{card.points} pt</span>}
-    </button>
-  );
-}
-
-function ChatTray({ messages = [], onSend }) {
-  const [open, setOpen] = useState(false);
-  const [text, setText] = useState('');
-  const latest = messages[messages.length - 1];
-
-  function send(e) {
-    e.preventDefault();
-    const clean = text.trim();
-    if (!clean) return;
-    onSend?.(clean);
-    setText('');
-  }
-
-  return <section className={`chat-tray ${open ? 'open' : ''}`}>
-    <button className="chat-toggle" onClick={() => setOpen((value) => !value)}>{open ? 'Hide chat' : `Chat${messages.length ? ` · ${messages.length}` : ''}`}</button>
-    {!open && latest && <div className="chat-peek"><b>{latest.sender}:</b> {latest.text}</div>}
-    {open && <div className="chat-panel">
-      <div className="chat-messages">
-        {messages.length ? messages.slice(-8).map((m) => <p key={m.id}><b>{m.sender}</b><span>{m.text}</span></p>) : <em>No messages yet. Talk your trash.</em>}
-      </div>
-      <form className="chat-form" onSubmit={send}>
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Message" maxLength={180} />
-        <button type="submit">Send</button>
-      </form>
-    </div>}
-  </section>;
-}
 
 const VOICE_ICE_SERVERS = [
   { urls: 'stun:stun.l.google.com:19302' },
@@ -341,8 +109,10 @@ function VoiceChat({ socket }) {
   const remoteAudioRef = useRef(null);
   const incomingOfferRef = useRef(null);
   const pendingIceRef = useRef([]);
+  const callGeneration = useRef(0);
 
   const closeCall = useCallback((stopMic = true) => {
+    callGeneration.current += 1;
     peerRef.current?.close();
     peerRef.current = null;
     pendingIceRef.current = [];
@@ -358,7 +128,9 @@ function VoiceChat({ socket }) {
   const ensureLocalStream = useCallback(async () => {
     if (localStreamRef.current) return localStreamRef.current;
     if (!navigator.mediaDevices?.getUserMedia) throw new Error('Voice chat needs a browser with microphone support.');
+    const generation = callGeneration.current;
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
+    if (generation !== callGeneration.current) { stream.getTracks().forEach(track => track.stop()); throw new Error('Call cancelled.'); }
     localStreamRef.current = stream;
     stream.getAudioTracks().forEach((track) => { track.enabled = !muted; });
     return stream;
@@ -407,7 +179,7 @@ function VoiceChat({ socket }) {
     await peer.setLocalDescription(answer);
     socket.emit('voiceSignal', { type: 'answer', payload: answer });
     setIncoming(null);
-    setStatus('connected');
+    setStatus('connecting');
   }, [ensurePeer, flushPendingIce, socket]);
 
   const startCall = useCallback(async () => {
@@ -459,7 +231,7 @@ function VoiceChat({ socket }) {
           if (peer && !peer.remoteDescription) {
             await peer.setRemoteDescription(new RTCSessionDescription(payload));
             await flushPendingIce();
-            setStatus('connected');
+            setStatus('connecting');
           }
         }
         if (type === 'ice') {
@@ -477,8 +249,11 @@ function VoiceChat({ socket }) {
         setError(err?.message || 'Voice chat connection problem.');
       }
     };
+    const onDisconnect = () => { closeCall(true); setStatus('idle'); setIncoming(null); };
+    socket.on('disconnect', onDisconnect);
     socket.on('voiceSignal', onSignal);
     return () => {
+      socket.off('disconnect', onDisconnect);
       socket.off('voiceSignal', onSignal);
       closeCall(true);
     };
@@ -495,200 +270,245 @@ function VoiceChat({ socket }) {
   return <section className={`voice-chat voice-${status}`}>
     <audio ref={remoteAudioRef} autoPlay playsInline />
     <span className="voice-status"><i />{label}</span>
-    {incoming && status !== 'connected' && <button onClick={joinCall}>Join</button>}
-    {!incoming && status !== 'connected' && <button onClick={startCall}>Start talking</button>}
+    {incoming && status !== 'connected' && <button disabled={status === 'connecting'} onClick={joinCall}>Join</button>}
+    {!incoming && status !== 'connected' && <button disabled={status === 'connecting'} onClick={startCall}>Start talking</button>}
     {status === 'connected' && <button onClick={toggleMute}>{muted ? 'Unmute' : 'Mute'}</button>}
     {status !== 'idle' && <button className="voice-end" onClick={endCall}>Hang up</button>}
     {error && <small>{error}</small>}
   </section>;
 }
 
-function ScoreBoard({ game, record }) {
-  const recordText = record ? `${game.players[0]} ${record.wins?.[game.players[0]] || 0}-${record.losses?.[game.players[0]] || 0} · ${game.players[1]} ${record.wins?.[game.players[1]] || 0}-${record.losses?.[game.players[1]] || 0}${record.ties ? ` · ${record.ties} ties` : ''}` : '';
-  return <aside className="scoreboard bliss-hud">
-    <div className="hud-title">Pavel & Sid’s Briscola</div>
-    <div className="score-row"><span>{game.players[0]}</span><b>{game.scores[0]}</b></div>
-    <div className="score-row"><span>{game.players[1]}</span><b>{game.scores[1]}</b></div>
-    <div className="record-row">All-time: {recordText}</div>
-    {game.lastTrick && <div className="last">Last: {game.players[game.lastTrick.wonBy]} +{game.lastTrick.points}</div>}
-  </aside>;
+
+const shortName = (name) => String(name || '').replace(/ Computer| AI/g, '');
+const alias = (name) => String(name).toLowerCase().includes('sid') ? 'Italian Stallion · Djemba Djembs' : 'Pablo El Diablo · Pavel the Navel';
+const EMPTY_RECORDS = {};
+function useRecord(game, enabled) {
+  const [records, setRecords] = useState(() => readStored('briscolaHeadToHeadRecords', EMPTY_RECORDS));
+  useEffect(() => {
+    if (!enabled || !game.result) return;
+    const ids = readStored('briscolaRecordedGames', []);
+    if (ids.includes(game.id)) return;
+    const key = [...game.players].map(p => p.trim().toLowerCase()).sort().join('::');
+    const all = readStored('briscolaHeadToHeadRecords', {});
+    const r = all[key] || { games: 0, ties: 0, wins: {}, losses: {} };
+    r.games += 1; r.players = game.players;
+    if (game.result.tie) r.ties += 1;
+    else {
+      const winner = game.players[game.result.winnerIndex], loser = game.players[game.result.loserIndex];
+      r.wins[winner] = (r.wins[winner] || 0) + 1;
+      r.losses[loser] = (r.losses[loser] || 0) + 1;
+    }
+    all[key] = r;
+    writeStored('briscolaRecordedGames', [...ids, game.id].slice(-300));
+    writeStored('briscolaHeadToHeadRecords', all);
+    setRecords(all);
+  }, [enabled, game.id, game.result]);
+  const key = [...game.players].map(p => p.trim().toLowerCase()).sort().join('::');
+  return records[key] || { games: 0, ties: 0, wins: {}, losses: {} };
 }
 
-function GameTable({ game, setGame, mode, socket, showPoints, soundEnabled, educationMode = false, myIndex = 0, onNewGame, chatMessages = [], onChatSend }) {
-  const specialStinger = useSpecialStinger();
-  const localRecord = useLocalHeadToHead(game);
-  const record = mode === 'multi' ? (game.record || localRecord) : localRecord;
-  const isStingerOpen = Boolean(specialStinger.stinger);
-  const isMyTurn = game.turn === myIndex && !game.winner && !game.pendingTrick;
-  const canPlay = (playerIndex) => !isStingerOpen && (mode !== 'multi' ? playerIndex === 0 && isMyTurn : playerIndex === myIndex && isMyTurn);
+function useClub(soundEnabled) {
+  const [discovered, setDiscovered] = useState(() => readStored('briscolaClubLegends', []));
+  const [toast, setToast] = useState(null);
+  const timer = useRef(null), soundRef = useRef(soundEnabled);
+  soundRef.current = soundEnabled;
+  useEffect(() => () => { clearTimeout(timer.current); activeMediaAudio?.pause(); }, []);
+  useEffect(() => { if (!soundEnabled) activeMediaAudio?.pause(); }, [soundEnabled]);
+  const celebrate = useCallback((id, subtitle) => {
+    const legend = legendById(id);
+    if (!legend) return;
+    const saved = readStored('briscolaClubLegends', []);
+    if (!saved.includes(id)) { saved.push(id); writeStored('briscolaClubLegends', saved); setDiscovered(saved); }
+    clearTimeout(timer.current);
+    setToast({ ...legend, subtitle: subtitle || legend.subtitle, nonce: Date.now() });
+    if (soundRef.current) {
+      if (legend.audio) playMediaAudio(legend.audio);
+      else playSfx('take', true);
+    }
+    timer.current = setTimeout(() => setToast(null), 2800);
+  }, []);
+  return { discovered, toast, celebrate };
+}
+
+function Celebration({ toast }) {
+  return <AnimatePresence>{toast && <motion.aside key={toast.nonce} className={`club-toast ${toast.flavor || ''}`} role="status" initial={{ opacity: 0, y: -14, scale: .96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8 }}>
+    {toast.image ? <img src={toast.image} alt="" /> : <span className="toast-symbol">{toast.symbol || '✦'}</span>}
+    <div><small>ONLY AT THIS TABLE</small><strong>{toast.title}</strong>{toast.subtitle && <p>{toast.subtitle}</p>}</div>
+    {toast.id === 'stacked' && <div className="coin-shower" aria-hidden="true">{Array.from({length:16},(_,i)=><i key={i} style={{'--x': `${i*6}%`, '--delay': `${i*.04}s`, '--drift': `${(i%3-1)*45}px`}}>✦</i>)}</div>}
+  </motion.aside>}</AnimatePresence>;
+}
+
+function ChatTray({ messages = [], onSend, onClose }) {
+  const [text, setText] = useState('');
+  const bottom = useRef(null);
+  useEffect(() => { bottom.current?.scrollIntoView({block:'nearest'}); }, [messages.length]);
+  return <Modal title="Across the table" onClose={onClose} className="chat-modal"><div className="chat-messages">{messages.length ? messages.map(m=><p key={m.id}><b>{m.sender}</b><span>{m.text}</span></p>) : <p className="muted">The table is quiet. Suspiciously quiet.</p>}<div ref={bottom}/></div><form className="chat-form" onSubmit={e=>{e.preventDefault();if(text.trim()){onSend(text.trim());setText('');}}}><input aria-label="Message" placeholder="A little friendly rivalry…" value={text} maxLength={180} onChange={e=>setText(e.target.value)}/><button className="primary" type="submit">Send <Icon name="arrow"/></button></form></Modal>;
+}
+
+function PlayerBadge({ name, turn, computer = false }) {
+  return <div className={`nameplate ${turn ? 'active' : ''}`}><span className={`avatar ${shortName(name).toLowerCase().includes('sid') ? 'sid' : ''}`}>{shortName(name).slice(0,1)}</span><div><b>{shortName(name)} {computer && <small>AI</small>}</b><span>{alias(name)}</span></div><i className="turn-dot" /></div>;
+}
+
+function GameTable({ game, setGame, mode, socket, showPoints, soundEnabled, educationMode, myIndex=0, onNewGame, club, connected=true, onRules, onLegends }) {
+  const [panel, setPanel] = useState(null);
   const [coachNote, setCoachNote] = useState(null);
-  const currentCoach = useMemo(() => {
-    if (!educationMode || mode !== 'single' || !isMyTurn) return null;
-    return coachMove(game, 0);
-  }, [educationMode, game, isMyTurn, mode]);
+  const [coffee, setCoffee] = useState(0);
+  const [restart, setRestart] = useState(false);
+  const localRecord = useRecord(game, mode==='single');
+  const record = mode==='multi' ? game.record || localRecord : localRecord;
+  const topIndex = 1-myIndex, bottomIndex = myIndex;
+  const isMyTurn = game.turn===myIndex && !game.winner && !game.pendingTrick && connected;
+  const currentCoach = useMemo(() => educationMode && mode==='single' && isMyTurn ? coachMove(game, myIndex) : null,[educationMode,mode,isMyTurn,game,myIndex]);
+  const coach = coachNote || (currentCoach && {title:currentCoach.label,text:currentCoach.reason});
+  const stock = game.deckCount ?? game.deck.length;
+  const remaining = stock + game.hands.flat().length + game.table.length;
+  const trickNumber = Math.min(20, 21-Math.ceil(remaining/2));
+  const seen = useRef(new Set());
+  const streak = useRef({player:-1,count:0});
+  const audioState = useRef({table:'', trick:'',winner:false});
 
   function play(cardId) {
-    if (mode === 'multi') socket.emit('play', { cardId });
-    else {
-      if (educationMode) setCoachNote(coachFeedback(game, 0, cardId));
-      setGame((g) => playCard(g, 0, cardId));
-    }
+    if (!isMyTurn) return;
+    if (mode==='multi') socket.emit('play',{cardId});
+    else { if(educationMode) setCoachNote(coachFeedback(game,myIndex,cardId)); setGame(g=>playCard(g,myIndex,cardId)); }
   }
-
-  function stackedReaction() {
-    if (mode === 'multi') socket.emit('reaction', { type: 'stacked' });
-    else specialStinger.stackedReaction();
-  }
-
   useEffect(() => {
-    if (mode !== 'multi' || !socket) return;
-    const onReaction = ({ type }) => {
-      if (type === 'stacked') specialStinger.stackedReaction();
+    const onKey = e => {
+      if(document.querySelector('[role="dialog"]') || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+      if(['1','2','3'].includes(e.key) && isMyTurn) {const card=game.hands[myIndex][Number(e.key)-1]; if(card){e.preventDefault();play(card.id);}}
     };
-    socket.on('reaction', onReaction);
-    return () => socket.off('reaction', onReaction);
-  }, [mode, socket, specialStinger.stackedReaction]);
-
+    window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey);
+  });
   useEffect(() => {
-    if (mode !== 'single' || isStingerOpen || game.winner || game.turn !== 1 || game.pendingTrick) return;
-    const t = setTimeout(() => {
-      setCoachNote(null);
-      setGame((g) => playCard(g, 1, chooseBotCard(g, 1, 'expert-75')));
-    }, 650);
-    return () => clearTimeout(t);
-  }, [game, mode, setGame, soundEnabled, isStingerOpen]);
-
+    if(mode!=='single' || game.winner || game.pendingTrick || game.turn!==1) return;
+    const id=game.id;
+    const timer=setTimeout(()=>{setCoachNote(null);setGame(g=>g.id===id && g.turn===1 && !g.pendingTrick ? playCard(g,1,chooseBotCard(g,1,'expert-75')):g);},620);
+    return()=>clearTimeout(timer);
+  },[game.id,game.turn,game.pendingTrick,game.winner,mode,setGame]);
   useEffect(() => {
-    if (mode !== 'single' || !game.pendingTrick) return;
-    const t = setTimeout(() => {
-      setGame((g) => collectTrick(g));
-    }, 900);
-    return () => clearTimeout(t);
-  }, [game.pendingTrick, mode, setGame]);
+    if(mode!=='single' || !game.pendingTrick) return;
+    const id=game.id;
+    const timer=setTimeout(()=>setGame(g=>g.id===id?collectTrick(g):g),1150);
+    return()=>clearTimeout(timer);
+  },[game.id,game.pendingTrick,mode,setGame]);
+  useEffect(()=>{
+    if(!socket) return;
+    const reaction=({type})=>{if(type==='stacked')club.celebrate('stacked');};
+    socket.on('reaction',reaction);return()=>socket.off('reaction',reaction);
+  },[socket,club.celebrate]);
+  useEffect(()=>{
+    streak.current={player:-1,count:0};
+    seen.current.clear();
+    setCoachNote(null);
+  },[game.id]);
+  useEffect(()=>{
+    const tableKey=game.table.map(p=>p.card.id).join('|');
+    const lastKey=game.lastTrick?.cards.map(p=>p.card.id).join('|');
+    if(tableKey && tableKey!==audioState.current.table) playSfx('card',soundEnabled);
+    if(lastKey && lastKey!==audioState.current.trick) playSfx('take',soundEnabled);
+    if(game.winner && !audioState.current.winner) playSfx('win',soundEnabled);
+    audioState.current={table:tableKey,trick:lastKey,winner:Boolean(game.winner)};
+    for(const p of game.table){
+      const key=`${game.id}:ace:${p.card.id}`;
+      if(p.card.id==='A-spades' && !seen.current.has(key)){seen.current.add(key);club.celebrate('ace');}
+    }
+    if(game.pendingTrick){
+      const key=`${game.id}:trick:${tableKey}`;
+      if(!seen.current.has(key)){
+        seen.current.add(key);
+        const {wonBy,points,cards}=game.pendingTrick;
+        streak.current=streak.current.player===wonBy?{player:wonBy,count:streak.current.count+1}:{player:wonBy,count:1};
+        const winnerCard=cards.find(p=>p.playerIndex===wonBy)?.card;
+        if(points>=10 && winnerCard?.suit===game.trumpSuit && winnerCard.points===0)club.celebrate('heist',`${shortName(game.players[wonBy])} steals ${points} points with ${winnerCard.rank}${winnerCard.suitSymbol}.`);
+        else if(points>14 && !cards.some(p=>p.card.id==='A-spades')){
+          const options=LEGENDS.filter(l=>l.flavor===(shortName(game.players[wonBy]).toLowerCase().includes('sid')?'sid':'pavel') && l.id!=='ace');
+          const chosen=options[Math.floor(Math.random()*options.length)];club.celebrate(chosen.id,`${shortName(game.players[wonBy])} takes ${points} points.`);
+        }else if(streak.current.count===3)club.celebrate('streak');
+      }
+    }
+    if(game.result?.tie && !seen.current.has(`${game.id}:tie`)){seen.current.add(`${game.id}:tie`);club.celebrate('sixty');}
+  },[game,soundEnabled,club.celebrate]);
 
-  const topIndex = mode === 'multi' ? 1 - myIndex : 1;
-  const bottomIndex = myIndex;
-
-  const prevTableCount = useRef(game.table?.length || 0);
-  const prevPending = useRef(Boolean(game.pendingTrick));
-  const prevWinner = useRef(game.winner);
-
-  useEffect(() => {
-    specialStinger.watch(game);
-    if ((game.table?.length || 0) > prevTableCount.current) playSfx('card', soundEnabled);
-    if (game.pendingTrick && !prevPending.current) setTimeout(() => playSfx('take', soundEnabled), 900);
-    if (game.winner && game.winner !== prevWinner.current) playSfx('win', soundEnabled);
-    prevTableCount.current = game.table?.length || 0;
-    prevPending.current = Boolean(game.pendingTrick);
-    prevWinner.current = game.winner;
-  }, [game.table, game.pendingTrick, game.winner, soundEnabled, specialStinger.watch]);
-
+  const status=!connected?'Reconnecting to your table…':game.winner?'A good game deserves another.':game.pendingTrick?`${shortName(game.players[game.pendingTrick.wonBy])} takes the trick · +${game.pendingTrick.points}`:isMyTurn?'Your move. Take your time.':`${shortName(game.players[topIndex])}${mode==='single'?' is thinking…':' is choosing a card…'}`;
+  const newDeal=()=>{setRestart(false);setCoachNote(null);streak.current={player:-1,count:0};onNewGame();};
   return <main className="game-shell">
-    <ScoreBoard game={game} record={record} />
-    <div className="table-actions">
-      <button className="stacked-reaction" onClick={stackedReaction}>Stacked</button>
-      {onNewGame && <button onClick={onNewGame}>New game</button>}
-    </div>
-    {mode === 'multi' && <ChatTray messages={chatMessages} onSend={onChatSend} />}
-    {mode === 'multi' && socket && <VoiceChat socket={socket} />}
-    {educationMode && mode === 'single' && (currentCoach || coachNote) && <aside className={`coach-panel ${coachNote?.tone || 'tip'}`}>
-      <strong>{coachNote?.title || currentCoach.label}</strong>
-      <span>{coachNote?.text || currentCoach.reason}</span>
-    </aside>}
-    {specialStinger.stinger?.flavor === 'stacked' && <div className="gold-chaos" aria-hidden="true">{Array.from({ length: 48 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 16) * 0.035}s`, '--drift': `${((i * 53) % 180) - 90}px`, '--spin': `${(i * 47) % 720}deg`, '--scale': `${0.7 + ((i * 11) % 9) / 10}` }} />)}</div>}
-    {specialStinger.stinger && <div className={`ace-stinger ${specialStinger.stinger.flavor} ${specialStinger.stinger.image ? 'photo-stinger' : ''}`}>{specialStinger.stinger.image && <img src={specialStinger.stinger.image} alt={specialStinger.stinger.title} />}<b>{specialStinger.stinger.title}</b>{specialStinger.stinger.subtitle && <span>{specialStinger.stinger.subtitle}</span>}</div>}
-    <section className="felt bliss-table">
-      <div className="player top">
-        <PlayerBadge name={game.players[topIndex]} turn={game.turn === topIndex} />
-        <div className="hand">{game.hands[topIndex].map((c) => <Card key={c.id} card={c.hidden ? c : { ...c, hidden: mode === 'single' }} showPoints={showPoints} disabled small />)}</div>
-      </div>
-
-      <div className="table-zone">
-        <div className="stock-area">
-          <div className="stock-stack"><Card card={{ hidden: true }} small /><span>{game.deck.length}</span></div>
-          <div className="trump-card"><small>Briscola</small><Card card={game.trumpCard} showPoints={showPoints} small /></div>
+    <div className="match-bar"><div className="match-label"><span className="live-dot"/><span>{mode==='multi'?`ROOM ${game.room}`:'THE PRIVATE TABLE'}</span></div><div className="scoreboard">{game.players.map((p,i)=><React.Fragment key={p}>{i===1&&<span className="score-divider">:</span>}<div className={`score-row ${i===myIndex?'you':''}`}><span>{shortName(p)}</span><motion.b key={`${game.id}-${game.scores[i]}`} initial={{opacity:.3,y:3}} animate={{opacity:1,y:0}}>{game.scores[i]}</motion.b></div></React.Fragment>)}</div><span className="match-target">FIRST TO 61 <i> / 120 points</i></span></div>
+    <div className="game-grid">
+      <section className="felt" aria-label="Briscola table">
+        <div className="table-watermark" aria-hidden="true"><span>PS</span><small>IL DOLCE FAR NIENTE</small></div>
+        <div className="player top"><PlayerBadge name={game.players[topIndex]} turn={game.turn===topIndex} computer={mode==='single'}/><div className="hand opponent-hand">{game.hands[topIndex].map((c,i)=><Card key={i} card={{hidden:true}} small/>)}</div></div>
+        <div className="table-zone">
+          <div className="stock-area"><div className="stock-cards">{stock>0&&<div className="stock-stack"><Card card={{hidden:true}} small/><span>{stock}</span></div>}<div className={`trump-card ${stock===0?'drawn':''}`}><Card card={game.trumpCard} small showPoints={showPoints}/></div></div><small>BRISCOLA <b>{game.trumpCard.suitSymbol}</b></small>{stock===0&&<span className="stock-empty">Deck finished</span>}</div>
+          {game.winner?<motion.div className="winner" initial={{opacity:0,scale:.94}} animate={{opacity:1,scale:1}}><span className="eyebrow">PARTITA FINITA</span><span className="winner-symbol">{game.result.tie?'∞':'♛'}</span><h2>{game.result.tie?'Even legends draw.':`${shortName(game.players[game.result.winnerIndex])} takes the table.`}</h2><p>{game.scores[0]} — {game.scores[1]} <span> · Well played.</span></p><button className="primary" onClick={newDeal}>One more hand <Icon name="arrow"/></button></motion.div>:<div className={`played-cards ${game.pendingTrick?'collecting':''} ${game.pendingTrick?.wonBy===topIndex?'collect-top':'collect-bottom'}`}>
+            {game.table.length===0?<div className="table-invitation"><span>♠</span><p>{isMyTurn?'The table is yours.':'Let the evening unfold.'}</p><small>TRICK {trickNumber} OF 20</small></div>:game.table.map(p=><div className={`played ${p.playerIndex===bottomIndex?'from-bottom':'from-top'}`} key={`${game.id}-${p.card.id}`}><Card card={p.card} showPoints={showPoints}/><small>{shortName(game.players[p.playerIndex])}</small></div>)}
+          </div>}
         </div>
-        {game.winner ? <div className="winner"><span>Partita finita</span><b>{game.winner}</b></div> : <>
-          <div className="turn-banner">{game.pendingTrick ? `${game.players[game.pendingTrick.wonBy]} takes ${game.pendingTrick.points}` : `${game.players[game.turn]} plays ${game.table.length ? 'second' : 'first'}`}</div>
-          <div className={`played-cards ${game.pendingTrick && !isStingerOpen ? 'collecting' : ''} ${game.pendingTrick?.wonBy === topIndex ? 'collect-top' : ''} ${game.pendingTrick?.wonBy === bottomIndex ? 'collect-bottom' : ''}`}>
-            {game.table.map((p, i) => (
-              <div
-                className={`played ${p.playerIndex === bottomIndex ? 'from-bottom' : 'from-top'} ${i === 1 ? 'second-card' : 'first-card'}`}
-                key={`${p.playerIndex}-${p.card.id}`}
-              >
-                <small>{game.players[p.playerIndex]}</small>
-                <Card card={p.card} showPoints={showPoints} />
-              </div>
-            ))}
-          </div>
-        </>}
-      </div>
-
-      <div className="player bottom">
-        <PlayerBadge name={game.players[bottomIndex]} turn={game.turn === bottomIndex} />
-        <div className="hand">{game.hands[bottomIndex].map((c) => <Card key={c.id} card={c} onClick={() => play(c.id)} disabled={!canPlay(bottomIndex)} showPoints={showPoints} recommended={currentCoach?.cardId === c.id} />)}</div>
-      </div>
-    </section>
+        <div className="player bottom"><div className="turn-banner" role="status" aria-live="polite"><i className={isMyTurn?'ready':''}/>{status}</div><div className="hand your-hand">{game.hands[myIndex].map((c,i)=><div className="hand-slot" key={c.id}><Card card={c} index={i} layout onClick={()=>play(c.id)} disabled={!isMyTurn} showPoints={showPoints} recommended={currentCoach?.cardId===c.id}/><kbd>{i+1}</kbd></div>)}</div><PlayerBadge name={game.players[myIndex]} turn={isMyTurn}/></div>
+      </section>
+      <aside className="table-sidebar"><div className="sidebar-heading"><span className="eyebrow">A FRIENDLY RIVALRY</span><h2>At the table.</h2></div>{game.players.map((p,i)=><div className="rival" key={p}><div><span className={`avatar ${shortName(p).toLowerCase().includes('sid')?'sid':''}`}>{shortName(p)[0]}</span><div><b>{shortName(p)}</b><small>{i===myIndex?'That’s you':mode==='single'?'Your familiar rival':'Across the table'}</small></div><strong>{game.scores[i]}</strong></div><div className="score-track"><i style={{width:`${game.scores[i]/120*100}%`}}/></div><small>{record.wins?.[p]||0} wins · {record.losses?.[p]||0} losses</small></div>)}<div className="record-summary">{record.games||0} games together{record.ties?` · ${record.ties} draws`:''}</div>
+      <div className="last-trick"><span className="eyebrow">THE LAST WORD</span>{game.lastTrick?<><p>{shortName(game.players[game.lastTrick.wonBy])} <b>+{game.lastTrick.points}</b></p><div>{game.lastTrick.cards.map(p=><span key={p.card.id} className={p.card.color}>{p.card.rank}{p.card.suitSymbol}</span>)}</div></>:<p>A fresh deck. A clean slate.<br />The same old rivalry.</p>}</div>
+      {educationMode&&mode==='single'&&coach?<div className="coach-panel"><span className="eyebrow">BUDDY’S CORNER</span><h3>{coach.title}</h3><p>{coach.text}</p></div>:<div className="table-note"><span className="eyebrow">A LITTLE REMINDER</span><p>Aces and threes pay the bills.<br/>Trump keeps the peace.</p><button className="text-button" onClick={onRules}>The house rules <Icon name="arrow" size={15}/></button></div>}
+      <button className="espresso" aria-label="Have an espresso" onClick={()=>{const n=coffee+1;setCoffee(n);if(n%3===0)club.celebrate('espresso');}}><Icon name="cup" size={26}/><span>Life’s short.<br/><b>Stay for another.</b></span></button></aside>
+    </div>
+    <footer className="table-actions"><div className="actions-left"><button className="stacked-reaction" onClick={()=>mode==='multi'?socket.emit('reaction',{type:'stacked'}):club.celebrate('stacked')}>✦ <span>Stacked</span></button>{mode==='multi'&&<button aria-label="Open chat" onClick={()=>setPanel('chat')}><Icon name="chat"/><span>Chat {game.chat?.length?`· ${game.chat.length}`:''}</span></button>}{educationMode&&mode==='single'&&<button className="mobile-coach" onClick={()=>setPanel('coach')}><Icon name="book"/><span>Buddy</span></button>}<button className="legends-action" onClick={onLegends}>♠ <span>Legends</span></button></div>{mode==='multi'&&socket&&<VoiceChat socket={socket}/>}<button className="new-game" onClick={()=>game.winner?newDeal():setRestart(true)}><Icon name="refresh" size={16}/><span>New game</span></button></footer>
+    <AnimatePresence>{panel==='chat'&&<ChatTray messages={game.chat||[]} onSend={text=>socket.emit('chatMessage',{text})} onClose={()=>setPanel(null)}/ >}{panel==='coach'&&<Modal title="Buddy’s corner" onClose={()=>setPanel(null)}><h3>{coach?.title||'One card at a time.'}</h3><p>{coach?.text||'Your next tip appears when it’s your turn.'}</p></Modal>}{restart&&<Modal title="A fresh deal?" onClose={()=>setRestart(false)}><p>This ends the current game without recording a result. Your past wins stay safe.</p><div className="dialog-actions"><button onClick={()=>setRestart(false)}>Keep playing</button><button className="primary" onClick={newDeal}>Deal again</button></div></Modal>}</AnimatePresence>
   </main>;
 }
 
-function Lobby({ onSingle, onMulti }) {
-  const [name, setName] = useState('Pavel');
-  const [room, setRoom] = useState('MILAN');
-  return <div className="lobby">
-    <div className="poster">
-      <div className="crest">♣</div>
-      <p className="eyebrow">Casa di carte</p>
-      <h1>Pavel & Sid’s Briscola</h1>
-      <p>Two-player Briscola with American cards, Italian soul, and just enough drama for a Sunday table.</p>
-      <div className="lobby-actions single-actions">
-        <button onClick={() => onSingle('pavel')}>Play as Pavel against Sid AI</button>
-        <button onClick={() => onSingle('sid')}>Play as Sid against Pavel AI</button>
-      </div>
-      <div className="login-card">
-        <h2>Multiplayer login</h2>
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Pavel or Sid" />
-        <input value={room} onChange={(e) => setRoom(e.target.value.toUpperCase())} placeholder="Room code" />
-        <button onClick={() => onMulti(name, room)}>Join Room</button>
-        <small>Open a second browser/device, login as the other player, same room code.</small>
-      </div>
-    </div>
-  </div>;
+const heroCard = (rank,suit,symbol,points,color='black')=>({rank,suit,suitSymbol:symbol,points,color});
+function Lobby({ onSingle, onMulti, onRules, onLegends, onResume, hasSaved, club }) {
+  const [name,setName]=useState('Pavel');
+  const [room,setRoom]=useState(()=>new URLSearchParams(location.search).get('room')?.toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,12)||'MILAN');
+  return <main className="lobby"><div className="lobby-main"><section className="lobby-copy"><div className="club-tag"><i/> YOUR TABLE IS WAITING</div><h1>A little<br/>rivalry.<br/><em>A lot of soul.</em></h1><p className="lobby-description">Pavel & Sid’s Briscola. Forty cards, a familiar face, and nowhere else you need to be.</p><div className="single-actions"><button className="primary" aria-label="Play as Pavel against Sid AI" onClick={()=>onSingle('pavel')}><span>Play as Pavel<small>vs. the Italian Stallion</small></span><Icon name="arrow"/></button><button className="secondary" aria-label="Play as Sid against Pavel AI" onClick={()=>onSingle('sid')}><span>Play as Sid<small>vs. Pablo El Diablo</small></span><Icon name="arrow"/></button></div>{hasSaved&&<button className="resume-button text-button" onClick={onResume}>↳ Return to your unfinished game</button>}<div className="lobby-meta"><span>NO RUSH.</span><span>NO DOWNLOAD.</span><span>JUST ONE MORE.</span></div></section>
+    <section className="club-table-preview" aria-label="Your private card club"><div className="preview-topline"><span>EST. 2026</span><span>IL NOSTRO CIRCOLO</span><span>♠</span></div><div className="preview-art"><div className="preview-ring"/><p className="preview-script">La dolce partita.</p><div className="hero-cards" aria-hidden="true"><div><Card card={heroCard('K','hearts','♥',4,'red')}/></div><div><Card card={heroCard('A','spades','♠',11)}/></div><div><Card card={{hidden:true}}/></div></div><div className="preview-seal">PAVEL<br/><span>&</span><br/>SID</div><span className="preview-caption">AMERICAN CARDS. ITALIAN SOUL.</span></div><form className="login-card" onSubmit={e=>{e.preventDefault();onMulti(name,room.trim()||'MILAN');}}><div className="join-heading"><div><span className="eyebrow">BETTER TOGETHER</span><h2>Pull up a chair.</h2></div><span>02 <small>seats</small></span></div><div className="join-fields"><label>Your seat<select value={name} onChange={e=>setName(e.target.value)}><option>Pavel</option><option>Sid</option></select></label><label>Room<input aria-label="Room code" value={room} maxLength={12} onChange={e=>setRoom(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g,''))} placeholder="MILAN"/></label><button type="submit" className="join-button" aria-label="Join Room"><Icon name="arrow"/></button></div><p>Same room. Different couches. Bring your best game.</p></form></section></div>
+    <footer className="lobby-footer"><span><b>♠</b> A PRIVATE CLUB FOR TWO VERY PUBLIC PERSONALITIES.</span><div><button className="text-button" onClick={onRules}>How to play <Icon name="arrow" size={15}/></button><button className="text-button" onClick={onLegends}>Club legends <span className="count-badge">{club.discovered.length}</span></button></div></footer></main>;
 }
 
-function Multiplayer({ name, room, showPoints, soundEnabled }) {
-  const socket = useMemo(() => io(SERVER_URL, { transports: ['websocket', 'polling'] }), []);
-  const [state, setState] = useState(null);
-  const [error, setError] = useState('');
-  useEffect(() => {
-    socket.emit('join', { name, room });
-    socket.on('state', setState);
-    socket.on('errorMessage', setError);
-    return () => socket.disconnect();
-  }, [socket, name, room]);
-  if (error) return <div className="center-card">{error}</div>;
-  if (!state || state.waiting) return <div className="center-card"><h2>Waiting in room {room.toUpperCase()}</h2><p>Have the other player join as Pavel or Sid.</p></div>;
-  return <GameTable game={state} mode="multi" socket={socket} showPoints={showPoints} soundEnabled={soundEnabled} myIndex={state.me} onNewGame={() => socket.emit('newGame')} chatMessages={state.chat || []} onChatSend={(text) => socket.emit('chatMessage', { text })} />;
+function Multiplayer({name,room,...props}) {
+  const [socket]=useState(()=>io(SERVER_URL,{autoConnect:false,transports:['websocket','polling']}));
+  const [state,setState]=useState(null),[error,setError]=useState(''),[connected,setConnected]=useState(false),[copied,setCopied]=useState(false);
+  useEffect(()=>{
+    let token;
+    try {token=sessionStorage.getItem('briscolaSeatToken');if(!token){token=crypto.randomUUID();sessionStorage.setItem('briscolaSeatToken',token);}} catch {token=crypto.randomUUID();}
+    const join=()=>{setError('');setConnected(true);socket.emit('join',{name,room,token});};
+    const disconnect=()=>setConnected(false);
+    const fail=()=>{setConnected(false);setError('The club is waking up. Reconnecting…');};
+    socket.on('connect',join);socket.on('disconnect',disconnect);socket.on('connect_error',fail);socket.on('state',setState);socket.on('errorMessage',setError);socket.connect();
+    return()=>{socket.off('connect',join);socket.off('disconnect',disconnect);socket.off('connect_error',fail);socket.off('state',setState);socket.off('errorMessage',setError);socket.disconnect();};
+  },[socket,name,room]);
+  if(!state||state.waiting||error)return <main className="waiting-room"><div className="waiting-crest">♠</div><span className="eyebrow">YOUR PRIVATE TABLE</span><h1>{error?'Just a moment.':connected?'A chair for your rival.':'Opening the club…'}</h1><p>{error||`You’re seated as ${name}. Ask ${name==='Pavel'?'Sid':'Pavel'} to join the same room.`}</p><div className="room-ticket"><small>ROOM</small><strong>{room}</strong></div><button className="primary" onClick={async()=>{try{const url=new URL(location.href);url.search='';url.searchParams.set('room',room);await navigator.clipboard.writeText(url.href);setCopied(true);}catch{setError(`Share this room code: ${room}`);}}}>{copied?'Invite link copied':'Copy invite link'} <Icon name="arrow"/></button><small className="muted">Keep this tab open. The first deal starts when you’re both here.</small></main>;
+  return <><GameTable {...props} game={state} mode="multi" socket={socket} connected={connected&&state.opponentOnline!==false} myIndex={state.me} onNewGame={()=>socket.emit('newGame')}/>{!connected&&<div className="connection-note" role="status">Connection paused. Your cards are waiting.</div>}</>;
 }
 
 function App() {
-  const [mode, setMode] = useState('lobby');
-  const [showPoints, setShowPoints] = useState(true);
-  const [soundEnabled, setSoundEnabled] = useState(true);
-  const [educationMode, setEducationMode] = useState(() => localStorage.getItem('briscolaEducationMode') === 'true');
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const [singleGame, setSingleGame] = useState(() => newGame(['Pavel', 'Computer']));
-  const [login, setLogin] = useState({ name: 'Pavel', room: 'MILAN' });
-  useEffect(() => {
-    localStorage.setItem('briscolaEducationMode', String(educationMode));
-  }, [educationMode]);
-  return <> 
-    <div className="app-header"><button onClick={() => setMode('lobby')}>‹ Menu</button><div><strong>Pavel & Sid’s</strong><span>Briscola</span></div><button className="settings-button" onClick={() => setSettingsOpen(true)}>⚙︎</button></div>
-    {settingsOpen && <div className="settings-backdrop" onClick={() => setSettingsOpen(false)}><section className="settings-sheet" onClick={(e) => e.stopPropagation()}><div className="sheet-grabber" /><h2>Settings</h2><label className="setting-row"><span>Show point values</span><input type="checkbox" checked={showPoints} onChange={(e) => setShowPoints(e.target.checked)} /></label><label className="setting-row"><span>Sound effects</span><input type="checkbox" checked={soundEnabled} onChange={(e) => setSoundEnabled(e.target.checked)} /></label><label className="setting-row"><span><b>Education Mode</b><small>Coach tips while you play the computer</small></span><input type="checkbox" checked={educationMode} onChange={(e) => setEducationMode(e.target.checked)} /></label><button className="done-button" onClick={() => setSettingsOpen(false)}>Done</button></section></div>}
-    {mode === 'lobby' && <Lobby onSingle={(player) => { setSingleGame(player === 'sid' ? newGame(['Sid', 'Pavel Computer']) : newGame(['Pavel', 'Sid Computer'])); setMode('single'); }} onMulti={(name, room) => { setLogin({ name, room }); setMode('multi'); }} />}
-    {mode === 'single' && <GameTable game={singleGame} setGame={setSingleGame} mode="single" showPoints={showPoints} soundEnabled={soundEnabled} educationMode={educationMode} onNewGame={() => setSingleGame((game) => newGame(game.players, 1 - game.startingPlayerIndex))} />}
-    {mode === 'multi' && <Multiplayer name={login.name} room={login.room} showPoints={showPoints} soundEnabled={soundEnabled} />}
-  </>;
+  const [mode,setMode]=useState('lobby');
+  const [showPoints,setShowPoints]=useState(()=>readStored('briscolaShowPoints',true));
+  const [soundEnabled,setSoundEnabled]=useState(()=>readStored('briscolaSoundEnabled',true));
+  const [educationMode,setEducationMode]=useState(()=>readStored('briscolaEducationMode',false));
+  const [ambience,setAmbience]=useState(()=>readStored('briscolaAmbience','evening'));
+  const [modal,setModal]=useState(null);
+  const [singleGame,setSingleGame]=useState(()=>{const g=readStored('briscolaSavedGame',null);return g?.id&&g.hands?.length===2&&Array.isArray(g.deck)&&g.players?.length===2?g:newGame(['Pavel','Sid Computer']);});
+  const [hasSaved,setHasSaved]=useState(()=>{const g=readStored('briscolaSavedGame',null);return Boolean(g?.id&&!g.winner);});
+  const [login,setLogin]=useState({name:'Pavel',room:'MILAN'});
+  const crestClicks=useRef(0);
+  const club=useClub(soundEnabled);
+  useEffect(()=>writeStored('briscolaShowPoints',showPoints),[showPoints]);
+  useEffect(()=>writeStored('briscolaSoundEnabled',soundEnabled),[soundEnabled]);
+  useEffect(()=>writeStored('briscolaEducationMode',educationMode),[educationMode]);
+  useEffect(()=>writeStored('briscolaAmbience',ambience),[ambience]);
+  useEffect(()=>{if(mode==='single'){writeStored('briscolaSavedGame',singleGame);setHasSaved(!singleGame.winner);}},[singleGame,mode]);
+  const rules=()=>setModal('rules'),legends=()=>setModal('legends');
+  const start=player=>{getAudioContext();setSingleGame(newGame(player==='sid'?['Sid','Pavel Computer']:['Pavel','Sid Computer']));setMode('single');};
+  return <MotionConfig reducedMotion="user"><div className={`app ${mode==='lobby'?'at-home':'at-play'} ambience-${ambience}`}>
+    <header className="app-header"><div className="brand"><button className="brand-mark" aria-label="Club crest" onClick={()=>{crestClicks.current++;if(crestClicks.current%5===0)club.celebrate('club');}}>♠</button><div><strong>Pavel & Sid’s</strong><span>BRISCOLA CLUB</span></div></div><nav>{mode!=='lobby'&&<button className="text-button" onClick={()=>setModal('leave')}><Icon name="back" size={16}/><span>The club</span></button>}<button className="header-rules text-button" onClick={rules}>House rules</button><button className="icon-button" aria-label={soundEnabled?'Mute sound':'Enable sound'} onClick={()=>{if(!soundEnabled)getAudioContext();setSoundEnabled(v=>!v);}}><Icon name={soundEnabled?'sound':'mute'}/></button><button className="icon-button" aria-label="Settings" onClick={()=>setModal('settings')}><Icon name="settings"/></button></nav></header>
+    {mode==='lobby'&&<Lobby onSingle={start} onMulti={(name,room)=>{getAudioContext();setLogin({name,room});setMode('multi');}} onRules={rules} onLegends={legends} hasSaved={hasSaved} onResume={()=>setMode('single')} club={club}/>}
+    {mode==='single'&&<GameTable game={singleGame} setGame={setSingleGame} mode="single" showPoints={showPoints} soundEnabled={soundEnabled} educationMode={educationMode} club={club} onRules={rules} onLegends={legends} onNewGame={()=>setSingleGame(g=>newGame(g.players))}/>}
+    {mode==='multi'&&<Multiplayer name={login.name} room={login.room} showPoints={showPoints} soundEnabled={soundEnabled} educationMode={false} club={club} onRules={rules} onLegends={legends}/>}
+    <AnimatePresence>{modal==='settings'&&<Modal title="Make yourself at home." onClose={()=>setModal(null)}><label className="setting-row"><span>Card point values<small>A little arithmetic, taken care of.</small></span><input type="checkbox" checked={showPoints} onChange={e=>setShowPoints(e.target.checked)}/></label><label className="setting-row"><span>Table sounds & voice lines<small>The shuffle, the celebrations, the familiar voices.</small></span><input type="checkbox" checked={soundEnabled} onChange={e=>setSoundEnabled(e.target.checked)}/></label><label className="setting-row"><span>Education Mode<small>Buddy’s advice, when you play against the computer.</small></span><input type="checkbox" checked={educationMode} onChange={e=>setEducationMode(e.target.checked)}/></label><div className="setting-row"><span>The light<small>A mood for your table.</small></span><div className="segmented"><button aria-pressed={ambience==='evening'} onClick={()=>setAmbience('evening')}>Evening</button><button aria-pressed={ambience==='golden'} onClick={()=>setAmbience('golden')}>Golden hour</button></div></div><button className="text-button" onClick={legends}>Your club legends <Icon name="arrow"/></button></Modal>}
+    {modal==='rules'&&<Modal title="The house rules." onClose={()=>setModal(null)}><Rules/></Modal>}
+    {modal==='legends'&&<Modal title="Legends of the table." onClose={()=>setModal(null)} className="legends-modal"><p className="muted">The old favourites are all here. New little rituals are waiting to be found.</p><div className="legends-progress"><span>{club.discovered.length} / {LEGENDS.length} discovered</span><span>♠ ♥ ♣ ♦</span></div><div className="legends-grid">{LEGENDS.map(l=>{const found=club.discovered.includes(l.id);return <button key={l.id} className={`legend-tile ${found?'found':''}`} disabled={!found} onClick={()=>club.celebrate(l.id)}>{found&&l.image?<img src={l.image} alt=""/>:<span>{found?l.symbol||'✦':'?'}</span>}<strong>{found?l.title:'A story to discover'}</strong><small>{found?'Tap to relive it':l.id==='espresso'?'Coffee is a ritual.':l.id==='club'?'The crest knows something.':'Keep playing. It’ll find you.'}</small></button>;})}</div></Modal>}
+    {modal==='leave'&&<Modal title="Back to the club?" onClose={()=>setModal(null)}><p>{mode==='single'?'Your hand will be saved here for later.':'You’ll leave the live table. Rejoin with the same name and room in this tab to return.'}</p><div className="dialog-actions"><button onClick={()=>setModal(null)}>Stay at the table</button><button className="primary" onClick={()=>{setMode('lobby');setModal(null);}}>Back to the club</button></div></Modal>}</AnimatePresence>
+    <Celebration toast={club.toast}/>
+  </div></MotionConfig>;
 }
-
 createRoot(document.getElementById('root')).render(<App />);

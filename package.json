@@ -5,23 +5,31 @@
     "dev:full": "concurrently -k \"npm run server\" \"npm run dev\"",
     "start": "node server/index.js",
     "build": "vite build",
-    "test": "npm run test:logic && npm run test:ui",
-    "test:logic": "node tests/game-simulation.mjs",
+    "test": "node tests/run.mjs",
+    "test:logic": "node tests/game-simulation.mjs && node tests/engine-invariants.mjs",
     "test:ui": "mkdir -p test-results && node tests/ui-smoke.mjs",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "vite preview --host 0.0.0.0",
+    "test:multiplayer": "node tests/multiplayer.mjs && node tests/multiplayer-ui.mjs"
   },
   "dependencies": {
-    "@vitejs/plugin-react": "latest",
-    "concurrently": "latest",
-    "express": "latest",
-    "react": "latest",
-    "react-dom": "latest",
-    "socket.io": "latest",
-    "socket.io-client": "latest",
-    "vite": "latest"
+    "@vitejs/plugin-react": "6.0.1",
+    "concurrently": "10.1.0",
+    "express": "5.2.1",
+    "motion": "15.0.2",
+    "react": "19.2.5",
+    "react-dom": "19.2.5",
+    "socket.io": "4.8.3",
+    "socket.io-client": "4.8.3",
+    "vite": "8.4.2"
   },
   "devDependencies": {
-    "playwright": "^1.62.1"
+    "playwright": "1.62.1"
   },
-  "type": "module"
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "overrides": {
+    "ws": "^8.23.1"
+  }
 }
