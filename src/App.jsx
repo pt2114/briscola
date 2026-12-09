@@ -6,6 +6,8 @@ import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { Card, Icon, Modal, Rules } from './ui.jsx';
 import { LEGENDS, legendById, readStored, writeStored } from './personality.js';
 import './styles.css';
+import TableScene from './TableScene.jsx';
+import './table-scene.css';
 
 const SERVER_URL = import.meta.env.VITE_BRISCOLA_SERVER || window.location.origin;
 
@@ -353,6 +355,7 @@ function GameTable({ game, setGame, mode, socket, showPoints, soundEnabled, educ
   const [panel, setPanel] = useState(null);
   const [coachNote, setCoachNote] = useState(null);
   const [coffee, setCoffee] = useState(0);
+  const [chips,setChips]=useState(0);
   const [restart, setRestart] = useState(false);
   const localRecord = useRecord(game, mode==='single');
   const record = mode==='multi' ? game.record || localRecord : localRecord;
@@ -430,11 +433,15 @@ function GameTable({ game, setGame, mode, socket, showPoints, soundEnabled, educ
   },[game,soundEnabled,club.celebrate]);
 
   const status=!connected?'Reconnecting to your table…':game.winner?'A good game deserves another.':game.pendingTrick?`${shortName(game.players[game.pendingTrick.wonBy])} takes the trick · +${game.pendingTrick.points}`:isMyTurn?'Your move. Take your time.':`${shortName(game.players[topIndex])}${mode==='single'?' is thinking…':' is choosing a card…'}`;
+  const espresso=()=>{const n=coffee+1;setCoffee(n);if(n%3===0)club.celebrate('espresso');};
   const newDeal=()=>{setRestart(false);setCoachNote(null);streak.current={player:-1,count:0};onNewGame();};
   return <main className="game-shell">
     <div className="match-bar"><div className="match-label"><span className="live-dot"/><span>{mode==='multi'?`ROOM ${game.room}`:'THE PRIVATE TABLE'}</span></div><div className="scoreboard">{game.players.map((p,i)=><React.Fragment key={p}>{i===1&&<span className="score-divider">:</span>}<div className={`score-row ${i===myIndex?'you':''}`}><span>{shortName(p)}</span><motion.b key={`${game.id}-${game.scores[i]}`} initial={{opacity:.3,y:3}} animate={{opacity:1,y:0}}>{game.scores[i]}</motion.b></div></React.Fragment>)}</div><span className="match-target">FIRST TO 61 <i> / 120 points</i></span></div>
     <div className="game-grid">
-      <section className="felt" aria-label="Briscola table">
+      <section className="felt" aria-label="Briscola table" data-coffee={coffee} data-chips={chips} data-collect={(game.pendingTrick?.wonBy ?? game.lastTrick?.wonBy)===topIndex?"top":"bottom"}>
+        <TableScene gameId={game.id}/>
+        <button className="table-coffee" aria-label="Have a table espresso" title="Un espresso?" onClick={espresso}><Icon name="cup"/></button>
+        <button className="table-chip" aria-label="Tap the lucky club chips" title="Feeling lucky?" onClick={()=>{const n=chips+1;setChips(n);if(n%7===0)club.celebrate('lucky');}}>✦</button>
         <div className="table-watermark" aria-hidden="true"><span>PS</span><small>IL DOLCE FAR NIENTE</small></div>
         <div className="player top"><PlayerBadge name={game.players[topIndex]} turn={game.turn===topIndex} computer={mode==='single'}/><div className="hand opponent-hand">{game.hands[topIndex].map((c,i)=><Card key={i} card={{hidden:true}} small/>)}</div></div>
         <div className="table-zone">
@@ -448,7 +455,7 @@ function GameTable({ game, setGame, mode, socket, showPoints, soundEnabled, educ
       <aside className="table-sidebar"><div className="sidebar-heading"><span className="eyebrow">A FRIENDLY RIVALRY</span><h2>At the table.</h2></div>{game.players.map((p,i)=><div className="rival" key={p}><div><span className={`avatar ${shortName(p).toLowerCase().includes('sid')?'sid':''}`}>{shortName(p)[0]}</span><div><b>{shortName(p)}</b><small>{i===myIndex?'That’s you':mode==='single'?'Your familiar rival':'Across the table'}</small></div><strong>{game.scores[i]}</strong></div><div className="score-track"><i style={{width:`${game.scores[i]/120*100}%`}}/></div><small>{record.wins?.[p]||0} wins · {record.losses?.[p]||0} losses</small></div>)}<div className="record-summary">{record.games||0} games together{record.ties?` · ${record.ties} draws`:''}</div>
       <div className="last-trick"><span className="eyebrow">THE LAST WORD</span>{game.lastTrick?<><p>{shortName(game.players[game.lastTrick.wonBy])} <b>+{game.lastTrick.points}</b></p><div>{game.lastTrick.cards.map(p=><span key={p.card.id} className={p.card.color}>{p.card.rank}{p.card.suitSymbol}</span>)}</div></>:<p>A fresh deck. A clean slate.<br />The same old rivalry.</p>}</div>
       {educationMode&&mode==='single'&&coach?<div className="coach-panel"><span className="eyebrow">BUDDY’S CORNER</span><h3>{coach.title}</h3><p>{coach.text}</p></div>:<div className="table-note"><span className="eyebrow">A LITTLE REMINDER</span><p>Aces and threes pay the bills.<br/>Trump keeps the peace.</p><button className="text-button" onClick={onRules}>The house rules <Icon name="arrow" size={15}/></button></div>}
-      <button className="espresso" aria-label="Have an espresso" onClick={()=>{const n=coffee+1;setCoffee(n);if(n%3===0)club.celebrate('espresso');}}><Icon name="cup" size={26}/><span>Life’s short.<br/><b>Stay for another.</b></span></button></aside>
+      <button className="espresso" aria-label="Have an espresso" onClick={espresso}><Icon name="cup" size={26}/><span>Life’s short.<br/><b>Stay for another.</b></span></button></aside>
     </div>
     <footer className="table-actions"><div className="actions-left"><button className="stacked-reaction" onClick={()=>mode==='multi'?socket.emit('reaction',{type:'stacked'}):club.celebrate('stacked')}>✦ <span>Stacked</span></button>{mode==='multi'&&<button aria-label="Open chat" onClick={()=>setPanel('chat')}><Icon name="chat"/><span>Chat {game.chat?.length?`· ${game.chat.length}`:''}</span></button>}{educationMode&&mode==='single'&&<button className="mobile-coach" onClick={()=>setPanel('coach')}><Icon name="book"/><span>Buddy</span></button>}<button className="legends-action" onClick={onLegends}>♠ <span>Legends</span></button></div>{mode==='multi'&&socket&&<VoiceChat socket={socket}/>}<button className="new-game" onClick={()=>game.winner?newDeal():setRestart(true)}><Icon name="refresh" size={16}/><span>New game</span></button></footer>
     <AnimatePresence>{panel==='chat'&&<ChatTray messages={game.chat||[]} onSend={text=>socket.emit('chatMessage',{text})} onClose={()=>setPanel(null)}/ >}{panel==='coach'&&<Modal title="Buddy’s corner" onClose={()=>setPanel(null)}><h3>{coach?.title||'One card at a time.'}</h3><p>{coach?.text||'Your next tip appears when it’s your turn.'}</p></Modal>}{restart&&<Modal title="A fresh deal?" onClose={()=>setRestart(false)}><p>This ends the current game without recording a result. Your past wins stay safe.</p><div className="dialog-actions"><button onClick={()=>setRestart(false)}>Keep playing</button><button className="primary" onClick={newDeal}>Deal again</button></div></Modal>}</AnimatePresence>

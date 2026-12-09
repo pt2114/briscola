@@ -6,11 +6,17 @@ A private Italian card club for two old rivals. American suits, authentic 40-car
 
 ## The club edition
 
-- React, Vite and Motion; responsive felt table, custom card faces, warm self-hosted typography and Evening / Golden Hour ambience.
+- HTML/React controls with a real **Three.js** table: bevelled card meshes, bespoke canvas-textured faces and backs, shadows, textured felt, brass rail, an espresso cup and club chips. Card identity persists through hand → table → collection; hovering lifts and tilts the physical card. Vite loads the renderer separately after entering a game.
 - Solo as Pavel or Sid against a public-information-only computer opponent. Saved hands resume in the same browser; match records remain under the existing storage key.
 - Live two-player rooms with invite links, chat, optional WebRTC voice, reconnectable seats and server-authoritative play. Opponent cards and draw order never leave the server.
-- All original photos and voice lines preserved. The Legends collection adds five discoveries: espresso, founding members, a three-trick streak, a low-trump heist and a 60–60 draw. Celebrations no longer block your next move.
+- All original photos and voice lines preserved. The Legends collection adds six discoveries: lucky club chips (seven taps), espresso, founding members, a three-trick streak, a low-trump heist and a 60–60 draw. Celebrations no longer block your next move.
 - Optional point labels and Buddy’s coaching, keyboard 1/2/3, focus-managed dialogs and reduced-motion support. The sound toggle covers both effects and recorded celebration voices; call mute is separate.
+
+## Why Three.js
+
+Pavel requested the specific advice from Lenny’s Podcast. In [Simon Willison’s November 29, 2026 episode](https://www.lennysnewsletter.com/p/coding-is-solvednow-what-do-we-do), [at 22:38](https://youtu.be/izuAcwXLDso?t=1358), Simon recommends: “Use HTML and Three.js to build a mobile-friendly game that X.” His reasons: agents know the established library well, browser delivery needs no installation, and explicitly asking for mobile support matters.
+
+This follows that architecture without replacing the tested Briscola engine or live-room protocol. Native HTML buttons retain touch, keyboard and screen-reader access; they anchor the 3D meshes, avoiding a separate drifting set of canvas hit targets. If WebGL or the renderer import fails, the same controls remain a complete 2D game. Context loss temporarily reveals the HTML cards and restoration rebuilds the graphics. Reduced motion skips interpolation; render loops sleep when settled or backgrounded, pixel ratio is capped, and GPU resources are disposed on leaving the table. Both lighting settings apply to the actual scene. Existing storage keys, photos, voices and rules are unchanged.
 
 ## Run
 
@@ -37,6 +43,8 @@ Microphones require HTTPS or localhost. Voice uses WebRTC and public STUN server
 ```sh
 npm test
 ```
+
+The Three.js checks exercise actual WebGL draw calls, idle render-loop sleep, card hover, touch/keyboard input, lighting/point settings, both tabletop rituals, context loss/restoration, leaving/reentry, reduced motion and no-WebGL fallback.
 
 The suite builds the app and starts an isolated test server with temporary records. Tests cover 1,000 completed engine games, card/point conservation, fair AI inputs, complete browser games, small and landscape phone layouts, saved-game recovery, muted Easter eggs, multiplayer card privacy, duplicate packets, restart timers, reconnects, chat, voice handshake/mute/cleanup and record accounting.
 

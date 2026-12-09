@@ -1,4 +1,5 @@
 export const LEGENDS = [
+  { id: 'lucky', title: 'On the house.', subtitle: 'Seven taps. Two founding members. One very lucky table.', flavor: 'gold', symbol: '✦' },
   { id: 'ace', title: 'ACE OF SPADES', subtitle: 'The card. The man. The legend.', image: '/ace-of-spades-pavel.jpg', audio: '/audio/ace-of-spades-chant.m4a', flavor: 'pavel' },
   { id: 'diablo', title: 'Pablo El Diablo!', image: '/pablo-el-diablo.jpg', audio: '/audio/catchphrases/pablo-el-diablo.m4a', flavor: 'pavel' },
   { id: 'superstar', title: 'Pavel superstar!', audio: '/audio/catchphrases/pavel-superstar.m4a', flavor: 'pavel' },

@@ -42,7 +42,7 @@ export function Modal({ title, children, onClose, className = '' }) {
 }
 export function Card({ card, onClick, disabled, showPoints, small, recommended, index = 0, layout = false }) {
   if (!card) return <div className="card ghost" />;
-  if (card.hidden) return <div className={`card back ${small ? 'small' : ''}`} aria-label="Face-down card"><div className="back-frame"><span>♠</span><b>P · S</b><small>BRISCOLA</small></div></div>;
+  if (card.hidden) return <div className={`card back ${small ? 'small' : ''}`} data-card="back" data-back="true" aria-label="Face-down card"><div className="back-frame"><span>♠</span><b>P · S</b><small>BRISCOLA</small></div></div>;
   const count = Number(card.rank);
   const content = <>
     <span className="corner">{card.rank}<i>{card.suitSymbol}</i></span>
@@ -51,9 +51,10 @@ export function Card({ card, onClick, disabled, showPoints, small, recommended, 
     {showPoints && <span className="points">{card.points} <small>pt</small></span>}
     {recommended && <span className="pick-dot" aria-label="Buddy recommended" />}
   </>;
+  const sceneData = {'data-card':card.id || `${card.rank}-${card.suit}`, 'data-rank':card.rank, 'data-suit':card.suit, 'data-points':card.points, 'data-show-points':String(Boolean(showPoints))};
   const cls = `card ${card.color} ${small ? 'small' : ''} ${recommended ? 'recommended' : ''}`;
-  if (!onClick) return <div className={cls} role="img" aria-label={`${card.rank} of ${card.suit}, ${card.points} points`}>{content}</div>;
-  return <motion.button layout={layout ? 'position' : false} className={cls} onClick={onClick} disabled={disabled} aria-label={`Play ${card.rank} of ${card.suit}, ${card.points} points${recommended ? ', Buddy recommended' : ''}`} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .25, delay: index * .025 }} whileHover={!disabled ? { y: -12, rotate: 0 } : undefined} whileTap={!disabled ? { scale: .96 } : undefined}>{content}</motion.button>;
+  if (!onClick) return <div {...sceneData} className={cls} role="img" aria-label={`${card.rank} of ${card.suit}, ${card.points} points`}>{content}</div>;
+  return <motion.button {...sceneData} layout={layout ? 'position' : false} className={cls} onClick={onClick} disabled={disabled} aria-label={`Play ${card.rank} of ${card.suit}, ${card.points} points${recommended ? ', Buddy recommended' : ''}`} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .25, delay: index * .025 }} whileHover={!disabled && !layout ? { y: -12, rotate: 0 } : undefined} whileTap={!disabled ? { scale: .96 } : undefined}>{content}</motion.button>;
 }
 export function Rules() {
   return <div className="rules-content"><p className="intro">Forty cards. Two old rivals.<br />One very Italian way to spend an evening.</p><div className="rule-step"><b>01</b><div><h3>Play any card</h3><p>Take turns playing one card. You don’t have to follow suit. The higher card of the opening suit wins, unless a trump is played.</p></div></div><div className="rule-step"><b>02</b><div><h3>Know your briscola</h3><p>The face-up card beside the deck sets trump for the whole game. Any trump beats any non-trump.</p></div></div><div className="rule-step"><b>03</b><div><h3>Collect points, not just tricks</h3><p>The trick winner draws first, then leads. The face-up trump is drawn last. Win more than 60 of the 120 points.</p></div></div><div className="rank-guide">{[['A',11],['3',10],['K',4],['Q',3],['J',2],['7–2',0]].map(([r,p])=><div key={r}><b>{r}</b><span>{p} points</span></div>)}</div><p className="fine-print">Strength: A · 3 · K · Q · J · 7 · 6 · 5 · 4 · 2.<br />American suits. Italian rules. House banter.</p></div>;

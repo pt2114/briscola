@@ -1,0 +1,35 @@
+/* The glass-free, physical table. The HTML card targets stay fully accessible. */
+.table-scene{position:absolute;inset:0;pointer-events:none;z-index:0;border-radius:inherit;overflow:hidden}
+.table-scene canvas{display:block;width:100%;height:100%}
+.felt>.player,.felt>.table-zone{z-index:1}
+.felt.scene-ready{background:#213f34;box-shadow:0 16px 36px #1c2e2529;border-color:#54452f}
+.scene-ready:before,.scene-ready:after,.scene-ready .table-watermark{display:none}
+.scene-ready .card{background:transparent!important;border-color:transparent!important;box-shadow:none!important;opacity:1!important;transform:none!important}
+.scene-ready .card>.corner,.scene-ready .card>.pips,.scene-ready .card>.face-art,.scene-ready .card>.points,.scene-ready .card>.back-frame{visibility:hidden}
+.scene-ready .card.recommended{outline:2px solid #d0b776;outline-offset:5px}
+.scene-ready .card:focus-visible{outline:3px solid #f0d79e;outline-offset:6px}
+.scene-ready .played,.scene-ready .played-cards.collecting .played{animation:none!important;transform:none!important}
+.scene-ready .stock-stack:before,.scene-ready .stock-stack:after{display:none}
+.scene-ready .trump-card{transform:none}
+.scene-ready .nameplate{background:#102e2359;backdrop-filter:blur(4px);border:1px solid #d5c18f20;border-radius:30px;padding:6px 12px 6px 6px}
+.scene-ready .turn-banner{color:#ede9d4;text-shadow:0 1px 5px #143b2d}
+.scene-ready .table-invitation{opacity:.6}
+.scene-ready .table-invitation>span{visibility:hidden}
+.scene-ready .stock-area>small{color:#d5c9a7}
+.scene-ready .winner{z-index:3;background:#173d32ef;border:1px solid #c7ad714d;border-radius:20px;padding:20px;box-shadow:0 18px 48px #08281b55}
+.mobile-espresso{display:none!important}
+@media(max-width:760px){.mobile-espresso{display:flex!important}.mobile-espresso span{display:none}.scene-ready .nameplate{padding:4px 10px 4px 4px}.scene-ready .winner{padding:12px}.table-actions .actions-left{gap:2px}.table-actions .actions-left button{padding-left:8px;padding-right:8px}}
+@media(max-height:500px) and (orientation:landscape){.mobile-espresso{display:flex!important}.mobile-espresso span{display:none}.scene-ready .player.top .nameplate{border:0;background:none}.scene-ready .winner{padding:10px}.scene-ready .nameplate{padding:3px 8px 3px 3px}}
+.table-coffee,.table-chip{position:absolute;z-index:2;width:54px;height:54px;display:grid;place-items:center;padding:0;border:0;color:#ccb985;background:none;top:13%;left:6%;border-radius:50%}
+.table-chip{left:auto;right:6%;font-size:25px}
+.scene-ready .table-coffee svg,.scene-ready .table-chip{color:transparent}
+.scene-ready .table-coffee:hover,.scene-ready .table-chip:hover{background:#e6cd8c0b}
+.scene-ready .table-invitation{transform:translateY(58px);opacity:.65}
+@media(max-width:760px){.table-coffee,.table-chip{top:10%;left:5%;width:44px;height:44px}.table-chip{left:auto;right:5%}.scene-ready .table-invitation{transform:translateY(43px)}}
+@media(max-height:500px) and (orientation:landscape){.table-coffee,.table-chip{display:none}.scene-ready .table-invitation{transform:translateY(25px)}}
+/* The monogram gets its own breathing room; the turn prompt lives by your hand. */
+.scene-ready .table-invitation p{display:none}
+.scene-ready .table-invitation{transform:translateY(64px)}
+@media(min-width:1100px) and (min-height:850px){.your-hand .card{--cw:136px;--ch:190px}}
+@media(max-width:760px){.scene-ready .table-invitation{transform:translateY(53px)}}
+@media(max-height:500px) and (orientation:landscape){.scene-ready .table-invitation{transform:translateY(25px)}}
