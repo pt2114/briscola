@@ -14,15 +14,15 @@ for(const [name,width,height,fallback] of [['phone',390,844,false],['small',320,
  await page.goto(base,{waitUntil:'networkidle'});await page.getByRole('button',{name:/Return to your unfinished/}).click();
  if(!fallback)await page.locator('.felt.scene-ready').waitFor();
  await page.waitForTimeout(700);
- assert.equal(await page.locator('.your-hand .suit-name').allTextContents().then(x=>x.join(',')),'spades,clubs,hearts');
+ assert.equal(await page.locator('.your-hand .suit-name').count(),0);
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  const sp=page.locator('.your-hand [data-suit="spades"]'),cl=page.locator('.your-hand [data-suit="clubs"]');
  assert.notEqual(await sp.evaluate(e=>getComputedStyle(e).color),await cl.evaluate(e=>getComputedStyle(e).color));
  await page.screenshot({path:`test-results/suits-${name}.png`,fullPage:true});
  await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('checkbox',{name:/Card point values/}).uncheck();await page.getByRole('button',{name:'Close',exact:true}).click();
- assert.equal(await page.locator('.your-hand .suit-name').count(),3);
+ assert.equal(await page.locator('.your-hand .suit-emblem').count(),3);
  await page.getByRole('button',{name:/Play K of clubs/}).click();
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('briscolaSavedGame')).table[0].card.suit),'clubs');
  assert.deepEqual(errors,[]);await page.close();
 }
-await browser.close();console.log('PASS suit previews: 3D + fallback, phone/small/desktop, labels with points off, correct clubs play.');
+await browser.close();console.log('PASS suit previews: 3D + fallback, phone/small/desktop, suit symbols with points off, correct clubs play.');

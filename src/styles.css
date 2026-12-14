@@ -42,14 +42,13 @@
 .solo-heading{display:block;font-size:9px;letter-spacing:.12em;color:#6d7760;margin-bottom:10px}
 @media(max-width:760px){.together-card{padding:16px}.together-card .join-heading{margin-bottom:12px}.together-card p{font-size:11px}.lobby h1{font-size:52px}.club-tag{margin-bottom:14px}.lobby-description{margin-bottom:18px}}
 
-/* Redundant suit cues: distinct ink, unambiguous silhouette and written name. */
+/* Distinct ink and unambiguous silhouettes, without written labels. */
 .card[data-suit="spades"]{color:#142e57;--suit-ink:#142e57}
 .card[data-suit="clubs"]{color:#087144;--suit-ink:#087144}
 .card[data-suit="hearts"],.card[data-suit="diamonds"]{--suit-ink:#982b25}
 .card .corner i svg{width:calc(var(--cw)*.20);height:calc(var(--cw)*.20);display:block}
 .card .suit-emblem{position:absolute;right:10%;top:6%;width:27%;height:21%;display:grid;place-items:center;font-size:calc(var(--cw)*.26);color:var(--suit-ink);z-index:2}
 .card .suit-emblem svg{width:100%;height:100%}
-.card .suit-name{position:absolute;left:6.5%;right:6.5%;top:69.5%;height:11.2%;border-radius:3px;background:var(--suit-ink);color:white;display:grid;place-items:center;font:bold calc(var(--cw)*.115) Arial,sans-serif;text-transform:uppercase;letter-spacing:.02em;z-index:3}
 .card .pips,.card .face-art{transform:scale(.78);transform-origin:50% 42%}
 
 .card .corner.inverted i{display:none}

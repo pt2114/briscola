@@ -5,7 +5,7 @@
 .felt.scene-ready{background:#213f34;box-shadow:0 16px 36px #1c2e2529;border-color:#54452f}
 .scene-ready:before,.scene-ready:after,.scene-ready .table-watermark{display:none}
 .scene-ready .card{background:transparent!important;border-color:transparent!important;box-shadow:none!important;opacity:1!important;transform:none!important}
-.scene-ready .card>.suit-name,.scene-ready .card>.suit-emblem,.scene-ready .card>.corner,.scene-ready .card>.pips,.scene-ready .card>.face-art,.scene-ready .card>.points,.scene-ready .card>.back-frame{visibility:hidden}
+.scene-ready .card>.suit-emblem,.scene-ready .card>.corner,.scene-ready .card>.pips,.scene-ready .card>.face-art,.scene-ready .card>.points,.scene-ready .card>.back-frame{visibility:hidden}
 .scene-ready .card.recommended{outline:2px solid #d0b776;outline-offset:5px}
 .scene-ready .card:focus-visible{outline:3px solid #f0d79e;outline-offset:6px}
 .scene-ready .played,.scene-ready .played-cards.collecting .played{animation:none!important;transform:none!important}

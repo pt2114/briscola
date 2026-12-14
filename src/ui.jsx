@@ -53,7 +53,6 @@ export function Card({ card, onClick, disabled, showPoints, small, recommended, 
     <span className="corner inverted" aria-hidden="true">{card.rank}<i><SuitMark card={card}/></i></span>
     {Number.isFinite(count) ? <span className={`pips pips-${count}`} aria-hidden="true">{Array.from({length: count}, (_, i) => <i key={i}>{card.suitSymbol}</i>)}</span> : <span className={`face-art ${card.rank === 'A' ? 'ace-art' : ''}`} aria-hidden="true"><span>{card.rank === 'A' ? card.suitSymbol : card.rank === 'K' ? '♚' : card.rank === 'Q' ? '♛' : '♜'}</span><small>{card.suitSymbol}</small></span>}
     <span className="suit-emblem" aria-hidden="true"><SuitMark card={card}/></span>
-    <span className="suit-name" aria-hidden="true">{card.suit}</span>
     {showPoints && <span className="points">{card.points} <small>pt</small></span>}
     {recommended && <span className="pick-dot" aria-label="Buddy recommended" />}
   </>;

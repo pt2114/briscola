@@ -46,10 +46,8 @@ function cardTexture(rank,suit,points,showPoints,back=false){
     c.restore();
     const corner=(withSuit=true)=>{c.fillStyle=ink;c.textAlign='center';c.textBaseline='alphabetic';c.font='bold 98px Arial, sans-serif';c.fillText(rank,62,103);if(withSuit)mark(62,145,76);};
     corner();c.save();c.translate(w,h);c.rotate(Math.PI);corner(false);c.restore();
-    // Large silhouette and a plain-language label remain visible with points off.
+    // A clear suit silhouette, without extra text on the card.
     mark(w-92,83,104);
-    c.fillStyle=ink;rounded(c,25,378,w-50,61,9);c.fill();
-    c.fillStyle='#ffffff';c.textAlign='center';c.textBaseline='middle';c.font='bold 44px Arial, sans-serif';c.fillText(suit.toUpperCase(),w/2,410);
     c.textAlign='center';
     if(showPoints){c.textBaseline='alphabetic';c.fillStyle='#e4d8b8';rounded(c,w/2-87,h-78,174,57,16);c.fill();c.fillStyle=ink;c.font='bold 44px sans-serif';c.fillText(`${points} PT`,w/2,h-35);}
   });
