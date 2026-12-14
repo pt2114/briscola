@@ -43,7 +43,7 @@
 @media(max-width:760px){.together-card{padding:16px}.together-card .join-heading{margin-bottom:12px}.together-card p{font-size:11px}.lobby h1{font-size:52px}.club-tag{margin-bottom:14px}.lobby-description{margin-bottom:18px}}
 
 /* Distinct ink and unambiguous silhouettes, without written labels. */
-.card[data-suit="spades"]{color:#142e57;--suit-ink:#142e57}
+.card[data-suit="spades"]{color:#202020;--suit-ink:#202020}
 .card[data-suit="clubs"]{color:#202020;--suit-ink:#202020}
 .card[data-suit="hearts"],.card[data-suit="diamonds"]{--suit-ink:#982b25}
 .card .corner i svg{width:calc(var(--cw)*.20);height:calc(var(--cw)*.20);display:block}

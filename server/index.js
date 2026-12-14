@@ -150,7 +150,7 @@ setInterval(() => {
   for (const [code, r] of rooms) if (!r.players.some(p => p.online) && Date.now() - r.touched > 6 * 60 * 60 * 1000) { clearTimeout(r.timer); rooms.delete(code); }
 }, 60000).unref();
 const distDir = path.resolve(__dirname, '../dist');
-app.get('/health', (req, res) => res.json({ status: 'ok', edition: 'club-2026', revision: 'clear-suits-3' }));
+app.get('/health', (req, res) => res.json({ status: 'ok', edition: 'club-2026', revision: 'classic-suits-1' }));
 app.use(express.static(distDir));
 app.use((req, res, next) => {
   if (req.path.startsWith('/socket.io')) return next();

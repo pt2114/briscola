@@ -17,7 +17,7 @@ for(const [name,width,height,fallback] of [['phone',390,844,false],['small',320,
  assert.equal(await page.locator('.your-hand .suit-name').count(),0);
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  const sp=page.locator('.your-hand [data-suit="spades"]'),cl=page.locator('.your-hand [data-suit="clubs"]');
- assert.notEqual(await sp.evaluate(e=>getComputedStyle(e).color),await cl.evaluate(e=>getComputedStyle(e).color));
+ assert.equal(await sp.evaluate(e=>getComputedStyle(e).color),await cl.evaluate(e=>getComputedStyle(e).color));
  await page.screenshot({path:`test-results/suits-${name}.png`,fullPage:true});
  await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('checkbox',{name:/Card point values/}).uncheck();await page.getByRole('button',{name:'Close',exact:true}).click();
  assert.equal(await page.locator('.your-hand .suit-emblem').count(),3);
