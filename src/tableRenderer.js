@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const symbols = { spades:'♠', hearts:'♥', clubs:'♣', diamonds:'♦' };
-const palette = { paper:'#fff9e9', ink:'#183d35', red:'#ae493b', gold:'#b59a62' };
+const palette = { paper:'#fff9e9', ink:'#102b26', red:'#982b25', gold:'#b59a62' };
 function rounded(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
 function texture(draw,w=384,h=544){
   const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
@@ -23,8 +23,7 @@ function cardTexture(rank,suit,points,showPoints,back=false){
       c.textAlign='center';c.fillStyle='#d5bc87';c.font='68px Georgia';c.fillText('♠',w/2,225);c.font='bold 48px Georgia';c.fillText('P · S',w/2,294);c.font='18px sans-serif';c.fillText('IL NOSTRO CIRCOLO',w/2,338);c.font='13px sans-serif';c.fillText('LA DOLCE PARTITA',w/2,365);return;
     }
     c.strokeStyle='#b89c5c55';c.lineWidth=1.5;rounded(c,10,10,w-20,h-20,13);c.stroke();
-    const corner=()=>{c.fillStyle=ink;c.textAlign='center';c.font='bold 62px Georgia';c.fillText(rank,45,67);c.font='39px Georgia';c.fillText(symbol,45,107);};
-    corner();c.save();c.translate(w,h);c.rotate(Math.PI);corner();c.restore();
+    c.save();c.translate(w/2,h*.47);c.scale(.72,.72);c.translate(-w/2,-h*.47);
     c.fillStyle=ink;c.textAlign='center';c.textBaseline='middle';
     const count=Number(rank);
     if(Number.isFinite(count)){
@@ -42,7 +41,11 @@ function cardTexture(rank,suit,points,showPoints,back=false){
       c.fillStyle=palette.paper;c.beginPath();c.arc(w/2,h/2,38,0,Math.PI*2);c.fill();c.fillStyle=ink;c.font='47px Georgia';c.fillText(symbol,w/2,h/2);
       c.font='13px sans-serif';c.fillStyle=palette.gold;c.fillText(rank==='K'?'IL RE':rank==='Q'?'LA REGINA':'IL CAVALIERE',w/2,h*.79);
     }
-    if(showPoints){c.textBaseline='alphabetic';c.fillStyle='#e8ddc1';rounded(c,w/2-64,h-73,128,47,22);c.fill();c.fillStyle=ink;c.font='bold 34px sans-serif';c.fillText(`${points} PT`,w/2,h-32);}
+    c.restore();
+    const corner=()=>{c.fillStyle=ink;c.textAlign='center';c.textBaseline='alphabetic';c.font='bold 98px Arial, sans-serif';c.fillText(rank,62,103);c.font='58px Georgia';c.fillText(symbol,62,162);};
+    corner();c.save();c.translate(w,h);c.rotate(Math.PI);corner();c.restore();
+    c.textAlign='center';
+    if(showPoints){c.textBaseline='alphabetic';c.fillStyle='#e4d8b8';rounded(c,w/2-87,h-78,174,57,16);c.fill();c.fillStyle=ink;c.font='bold 44px sans-serif';c.fillText(`${points} PT`,w/2,h-35);}
   });
 }
 function feltTexture(golden){return texture((c,w,h)=>{

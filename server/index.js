@@ -65,7 +65,17 @@ io.on('connection', socket => {
     if (!rooms.has(code)) rooms.set(code, { code, players: [], game: null, chat: [], timer: null, touched: Date.now() });
     const r = rooms.get(code);
     let seat = r.players.find(p => p.name.toLowerCase() === name.toLowerCase());
-    if (seat && seat.token !== token) return socket.emit('errorMessage', `${seat.name} already has this seat. Choose the other name or a different room.`);
+    const sharedTable = code === 'PAVEL-SID';
+    if (sharedTable && !['Pavel', 'Sid'].includes(name)) return socket.emit('errorMessage', 'Choose Pavel or Sid to join your table.');
+    if (seat && seat.token !== token) {
+      if (sharedTable && (!seat.online || payload.takeover === true)) {
+        // A personal, name-based table: explicit device switching, never an accidental live takeover.
+        seat.token = token;
+      } else {
+        if (sharedTable) socket.emit('seatBusy');
+        return socket.emit('errorMessage', sharedTable ? `${seat.name} is playing on another device. Continue there, or move your seat here.` : `${seat.name} already has this seat. Choose the other name or a different room.`);
+      }
+    }
     if (!seat && r.players.length >= 2) return socket.emit('errorMessage', 'Both seats are taken. Choose a different room.');
     if (seat) {
       if (seat.socketId !== socket.id && seat.online) {
@@ -140,7 +150,7 @@ setInterval(() => {
   for (const [code, r] of rooms) if (!r.players.some(p => p.online) && Date.now() - r.touched > 6 * 60 * 60 * 1000) { clearTimeout(r.timer); rooms.delete(code); }
 }, 60000).unref();
 const distDir = path.resolve(__dirname, '../dist');
-app.get('/health', (req, res) => res.json({ status: 'ok', edition: 'club-2026', revision: 'three-table-1' }));
+app.get('/health', (req, res) => res.json({ status: 'ok', edition: 'club-2026', revision: 'easy-table-2' }));
 app.use(express.static(distDir));
 app.use((req, res, next) => {
   if (req.path.startsWith('/socket.io')) return next();

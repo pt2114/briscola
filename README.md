@@ -8,9 +8,9 @@ A private Italian card club for two old rivals. American suits, authentic 40-car
 
 - HTML/React controls with a real **Three.js** table: bevelled card meshes, bespoke canvas-textured faces and backs, shadows, textured felt, brass rail, an espresso cup and club chips. Card identity persists through hand → table → collection; hovering lifts and tilts the physical card. Vite loads the renderer separately after entering a game.
 - Solo as Pavel or Sid against a public-information-only computer opponent. Saved hands resume in the same browser; match records remain under the existing storage key.
-- Live two-player rooms with invite links, chat, optional WebRTC voice, reconnectable seats and server-authoritative play. Opponent cards and draw order never leave the server.
+- One shared Pavel & Sid table with optional game links, chat, optional WebRTC voice, reconnectable seats and server-authoritative play. Opponent cards and draw order never leave the server.
 - All original photos and voice lines preserved. The Legends collection adds six discoveries: lucky club chips (seven taps), espresso, founding members, a three-trick streak, a low-trump heist and a 60–60 draw. Celebrations no longer block your next move.
-- Optional point labels and Buddy’s coaching, keyboard 1/2/3, focus-managed dialogs and reduced-motion support. The sound toggle covers both effects and recorded celebration voices; call mute is separate.
+- Larger high-contrast rank/suit indices and optional point labels and Buddy’s coaching, keyboard 1/2/3, focus-managed dialogs and reduced-motion support. The sound toggle covers both effects and recorded celebration voices; call mute is separate.
 
 ## Why Three.js
 
@@ -28,7 +28,7 @@ npm run build
 npm start
 ```
 
-Open `http://localhost:4174`. For development use `npm run dev:full` and the Vite URL. To play together, choose different names and the same room code. A seat can be reclaimed in the same browser tab/session, even when a stale connection has not closed yet; a different session cannot take it over. Use a fresh room if changing devices.
+Open `http://localhost:4174`. For development use `npm run dev:full` and the Vite URL. To play together, choose Pavel or Sid and tap **Play together**. No room names or codes; both buttons lead to the same table. Your browser remembers your name. The same browser keeps its seat across tabs and restarts. On another device, an offline seat can be reclaimed by name; a live seat requires explicitly choosing **Use this device instead**, which disconnects the previous device and preserves the hand. This personal table uses name selection, not authenticated accounts.
 
 Render builds from main using `npm ci && npm run build`.
 

@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 const baseURL=process.env.BRISCOLA_URL||'http://127.0.0.1:4196';
 const chrome='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const browser=await chromium.launch({...(fs.existsSync(chrome)?{executablePath:chrome}:{}),headless:true,args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream']});
-const room=`UI${Date.now().toString(36)}`.toUpperCase().slice(0,12);
+
 const pages=[],errors=[];
 fs.mkdirSync('test-results',{recursive:true});
 try{
@@ -14,7 +14,7 @@ try{
   await page.addInitScript(()=>{window.testMicTracks=[];const original=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);navigator.mediaDevices.getUserMedia=async constraints=>{const stream=await original(constraints);window.testMicTracks.push(...stream.getTracks());return stream;};});
   await page.goto(baseURL,{waitUntil:'networkidle'});
   await page.getByLabel('Your seat').selectOption(name);
-  await page.getByLabel('Room code').fill(room);await page.getByRole('button',{name:'Join Room'}).click();
+  assert.equal(await page.getByLabel('Room code').count(),0);await page.getByRole('button',{name:'Play together',exact:true}).click();
  }
  const [a,b]=pages;
  await Promise.all(pages.map(p=>p.locator('.your-hand .card').first().waitFor()));
@@ -34,8 +34,26 @@ try{
  await b.getByRole('button',{name:'Start talking',exact:true}).waitFor();
  for(const p of pages)assert(await p.evaluate(()=>window.testMicTracks.every(t=>t.readyState==='ended')));
  const before=await b.locator('.your-hand button').evaluateAll(cards=>cards.map(c=>c.getAttribute('aria-label')));
- await b.reload({waitUntil:'networkidle'});await b.getByLabel('Your seat').selectOption('Sid');await b.getByLabel('Room code').fill(room);await b.getByRole('button',{name:'Join Room'}).click();await b.locator('.your-hand .card').first().waitFor();
+ await b.reload({waitUntil:'networkidle'});assert.equal(await b.getByLabel('Your seat').inputValue(),'Sid');await b.getByRole('button',{name:'Play together',exact:true}).click();await b.locator('.your-hand .card').first().waitFor();
  assert.deepEqual(await b.locator('.your-hand button').evaluateAll(cards=>cards.map(c=>c.getAttribute('aria-label'))),before);
+ // Same personal table on a new device: an active seat needs an explicit move.
+ const pavelHand=await a.locator('.your-hand button').evaluateAll(cards=>cards.map(c=>c.getAttribute('aria-label')));
+ const otherDevice=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
+ const c=await otherDevice.newPage();await c.goto(baseURL,{waitUntil:'networkidle'});
+ await c.getByRole('button',{name:'Play together',exact:true}).click();
+ await c.getByRole('button',{name:'Use this device instead'}).waitFor();
+ assert.equal(await c.locator('.your-hand .card').count(),0);
+ await c.getByRole('button',{name:'Use this device instead'}).click();
+ await c.locator('.your-hand .card').first().waitFor();
+ assert.deepEqual(await c.locator('.your-hand button').evaluateAll(cards=>cards.map(c=>c.getAttribute('aria-label'))),pavelHand);
+ await a.getByText('Your seat moved to another tab. Continue playing there, or rejoin here.',{exact:true}).waitFor();
+ await otherDevice.close();
+ await b.getByText('Reconnecting to your table…',{exact:true}).waitFor();
+ const freshDevice=await browser.newContext({reducedMotion:'reduce'});const d=await freshDevice.newPage();
+ await d.goto(baseURL,{waitUntil:'networkidle'});await d.getByRole('button',{name:'Play together',exact:true}).click();
+ await d.locator('.your-hand .card').first().waitFor();
+ assert.deepEqual(await d.locator('.your-hand button').evaluateAll(cards=>cards.map(c=>c.getAttribute('aria-label'))),pavelHand);
+ await freshDevice.close();
  assert.deepEqual(errors,[]);
  console.log('PASS two-browser multiplayer: phone layout with connected voice, real WebRTC handshake, mic mute/unmute and cleanup, chat delivery, same-seat reload recovery, no browser exceptions.');
 }catch(error){for(const [i,p] of pages.entries())console.log('Failure page',i,(await p.locator('body').innerText()).slice(-2500));throw error;}finally{await browser.close();}
