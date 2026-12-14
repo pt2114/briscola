@@ -44,7 +44,7 @@
 
 /* Distinct ink and unambiguous silhouettes, without written labels. */
 .card[data-suit="spades"]{color:#142e57;--suit-ink:#142e57}
-.card[data-suit="clubs"]{color:#087144;--suit-ink:#087144}
+.card[data-suit="clubs"]{color:#202020;--suit-ink:#202020}
 .card[data-suit="hearts"],.card[data-suit="diamonds"]{--suit-ink:#982b25}
 .card .corner i svg{width:calc(var(--cw)*.20);height:calc(var(--cw)*.20);display:block}
 .card .suit-emblem{position:absolute;right:10%;top:6%;width:27%;height:21%;display:grid;place-items:center;font-size:calc(var(--cw)*.26);color:var(--suit-ink);z-index:2}
