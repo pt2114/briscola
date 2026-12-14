@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { suitInk, suitPaths } from './suitDesign.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const symbols = { spades:'♠', hearts:'♥', clubs:'♣', diamonds:'♦' };
@@ -11,7 +12,8 @@ function texture(draw,w=384,h=544){
 }
 function cardTexture(rank,suit,points,showPoints,back=false){
   return texture((c,w,h)=>{
-    const red=suit==='hearts'||suit==='diamonds', ink=red?palette.red:palette.ink, symbol=symbols[suit]||'♠';
+    const ink=suitInk[suit]||palette.ink, symbol=symbols[suit]||'♠';
+    const mark=(x,y,size)=>{c.save();c.fillStyle=ink;if(suitPaths[suit]){c.translate(x-size/2,y-size/2);c.scale(size/100,size/100);c.fill(new Path2D(suitPaths[suit]));}else{c.textAlign='center';c.textBaseline='middle';c.font=`${size}px Georgia`;c.fillText(symbol,x,y);}c.restore();};
     c.fillStyle=back?'#173e38':palette.paper;c.fillRect(0,0,w,h);
     // A restrained linen grain, with deterministic placement (no flickering noise).
     for(let y=0;y<h;y+=4){c.fillStyle=y%8?'#ffffff05':'#806b3806';c.fillRect(0,y,w,1);}
@@ -23,7 +25,7 @@ function cardTexture(rank,suit,points,showPoints,back=false){
       c.textAlign='center';c.fillStyle='#d5bc87';c.font='68px Georgia';c.fillText('♠',w/2,225);c.font='bold 48px Georgia';c.fillText('P · S',w/2,294);c.font='18px sans-serif';c.fillText('IL NOSTRO CIRCOLO',w/2,338);c.font='13px sans-serif';c.fillText('LA DOLCE PARTITA',w/2,365);return;
     }
     c.strokeStyle='#b89c5c55';c.lineWidth=1.5;rounded(c,10,10,w-20,h-20,13);c.stroke();
-    c.save();c.translate(w/2,h*.47);c.scale(.72,.72);c.translate(-w/2,-h*.47);
+    c.save();c.translate(w/2,h*.45);c.scale(.58,.58);c.translate(-w/2,-h*.47);
     c.fillStyle=ink;c.textAlign='center';c.textBaseline='middle';
     const count=Number(rank);
     if(Number.isFinite(count)){
@@ -42,8 +44,12 @@ function cardTexture(rank,suit,points,showPoints,back=false){
       c.font='13px sans-serif';c.fillStyle=palette.gold;c.fillText(rank==='K'?'IL RE':rank==='Q'?'LA REGINA':'IL CAVALIERE',w/2,h*.79);
     }
     c.restore();
-    const corner=()=>{c.fillStyle=ink;c.textAlign='center';c.textBaseline='alphabetic';c.font='bold 98px Arial, sans-serif';c.fillText(rank,62,103);c.font='58px Georgia';c.fillText(symbol,62,162);};
-    corner();c.save();c.translate(w,h);c.rotate(Math.PI);corner();c.restore();
+    const corner=(withSuit=true)=>{c.fillStyle=ink;c.textAlign='center';c.textBaseline='alphabetic';c.font='bold 98px Arial, sans-serif';c.fillText(rank,62,103);if(withSuit)mark(62,145,76);};
+    corner();c.save();c.translate(w,h);c.rotate(Math.PI);corner(false);c.restore();
+    // Large silhouette and a plain-language label remain visible with points off.
+    mark(w-92,83,104);
+    c.fillStyle=ink;rounded(c,25,378,w-50,61,9);c.fill();
+    c.fillStyle='#ffffff';c.textAlign='center';c.textBaseline='middle';c.font='bold 44px Arial, sans-serif';c.fillText(suit.toUpperCase(),w/2,410);
     c.textAlign='center';
     if(showPoints){c.textBaseline='alphabetic';c.fillStyle='#e4d8b8';rounded(c,w/2-87,h-78,174,57,16);c.fill();c.fillStyle=ink;c.font='bold 44px sans-serif';c.fillText(`${points} PT`,w/2,h-35);}
   });

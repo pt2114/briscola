@@ -1,5 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
+import { suitPaths } from './suitDesign.js';
+function SuitMark({ card }) {
+  return suitPaths[card.suit] ? <svg viewBox="0 0 100 100" aria-hidden="true" fill="currentColor"><path d={suitPaths[card.suit]}/></svg> : card.suitSymbol;
+}
 export function Icon({ name, size = 20 }) {
   const paths = {
     arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
@@ -45,9 +49,11 @@ export function Card({ card, onClick, disabled, showPoints, small, recommended, 
   if (card.hidden) return <div className={`card back ${small ? 'small' : ''}`} data-card="back" data-back="true" aria-label="Face-down card"><div className="back-frame"><span>♠</span><b>P · S</b><small>BRISCOLA</small></div></div>;
   const count = Number(card.rank);
   const content = <>
-    <span className="corner">{card.rank}<i>{card.suitSymbol}</i></span>
-    <span className="corner inverted" aria-hidden="true">{card.rank}<i>{card.suitSymbol}</i></span>
+    <span className="corner">{card.rank}<i><SuitMark card={card}/></i></span>
+    <span className="corner inverted" aria-hidden="true">{card.rank}<i><SuitMark card={card}/></i></span>
     {Number.isFinite(count) ? <span className={`pips pips-${count}`} aria-hidden="true">{Array.from({length: count}, (_, i) => <i key={i}>{card.suitSymbol}</i>)}</span> : <span className={`face-art ${card.rank === 'A' ? 'ace-art' : ''}`} aria-hidden="true"><span>{card.rank === 'A' ? card.suitSymbol : card.rank === 'K' ? '♚' : card.rank === 'Q' ? '♛' : '♜'}</span><small>{card.suitSymbol}</small></span>}
+    <span className="suit-emblem" aria-hidden="true"><SuitMark card={card}/></span>
+    <span className="suit-name" aria-hidden="true">{card.suit}</span>
     {showPoints && <span className="points">{card.points} <small>pt</small></span>}
     {recommended && <span className="pick-dot" aria-label="Buddy recommended" />}
   </>;
