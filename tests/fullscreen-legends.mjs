@@ -15,7 +15,7 @@ try {
   for(const title of ['Mr. Freeze!','ACE OF SPADES']){
    await page.getByRole('button',{name:/Club legends/}).click();
    await page.getByRole('button',{name:new RegExp(title+' Tap to relive')}).click();
-   const overlay=page.locator('.legend-takeover');await overlay.waitFor();await page.waitForTimeout(350);
+   const overlay=page.locator('.legend-takeover');await overlay.waitFor();await page.waitForFunction(()=>{const img=document.querySelector('.legend-takeover img');return img?.complete&&img.naturalWidth>0;},null,{timeout:3500});await page.waitForTimeout(350);
    const box=await overlay.boundingBox();assert.deepEqual(box,{x:0,y:0,width,height});
    assert(await overlay.locator('img').evaluate(el=>el.complete&&el.naturalWidth>0));
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
