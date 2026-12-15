@@ -328,17 +328,47 @@ function useClub(soundEnabled) {
       if (legend.audio) playMediaAudio(legend.audio);
       else playSfx('take', true);
     }
-    timer.current = setTimeout(() => setToast(null), 2800);
+    timer.current = setTimeout(() => setToast(null), legend.image ? 4500 : 2800);
   }, []);
-  return { discovered, toast, celebrate };
+  const dismiss = useCallback(() => {
+    clearTimeout(timer.current);
+    setToast(null);
+    activeMediaAudio?.pause();
+  }, []);
+  return { discovered, toast, celebrate, dismiss };
 }
 
-function Celebration({ toast }) {
-  return <AnimatePresence>{toast && <motion.aside key={toast.nonce} className={`club-toast ${toast.flavor || ''}`} role="status" initial={{ opacity: 0, y: -14, scale: .96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8 }}>
+function FullscreenLegend({ toast, onDismiss }) {
+  const button = useRef(null);
+  useEffect(() => {
+    const previous = document.activeElement;
+    button.current?.focus({ preventScroll: true });
+    const key = e => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); onDismiss(); }
+      else if (e.key === 'Tab') { e.preventDefault(); button.current?.focus(); }
+      else if (['1', '2', '3'].includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    };
+    document.addEventListener('keydown', key, true);
+    return () => {
+      document.removeEventListener('keydown', key, true);
+      (previous?.isConnected ? previous : document.querySelector('.brand-mark'))?.focus?.({ preventScroll: true });
+    };
+  }, [onDismiss]);
+  return <motion.aside className={`legend-takeover ${toast.flavor || ''}`} role="dialog" aria-modal="true" aria-label={toast.title}
+    initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .22 }}>
+    <div className="legend-atmosphere" style={{ backgroundImage: `url(${toast.image})` }} aria-hidden="true" />
+    <img className="legend-portrait" src={toast.image} alt={toast.title} />
+    <div className="legend-caption"><h2>{toast.title}</h2>{toast.subtitle && <p>{toast.subtitle}</p>}</div>
+    <button ref={button} className="legend-dismiss" onClick={onDismiss} aria-label={`Dismiss ${toast.title}`}><span>Tap anywhere to return to the table · Esc</span></button>
+  </motion.aside>;
+}
+
+function Celebration({ toast, onDismiss }) {
+  return <AnimatePresence>{toast && (toast.image ? <FullscreenLegend key={toast.nonce} toast={toast} onDismiss={onDismiss}/> : <motion.aside key={toast.nonce} className={`club-toast ${toast.flavor || ''}`} role="status" initial={{ opacity: 0, y: -14, scale: .96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8 }}>
     {toast.image ? <img src={toast.image} alt="" /> : <span className="toast-symbol">{toast.symbol || '✦'}</span>}
     <div><small>ONLY AT THIS TABLE</small><strong>{toast.title}</strong>{toast.subtitle && <p>{toast.subtitle}</p>}</div>
     {toast.id === 'stacked' && <div className="coin-shower" aria-hidden="true">{Array.from({length:16},(_,i)=><i key={i} style={{'--x': `${i*6}%`, '--delay': `${i*.04}s`, '--drift': `${(i%3-1)*45}px`}}>✦</i>)}</div>}
-  </motion.aside>}</AnimatePresence>;
+  </motion.aside>)}</AnimatePresence>;
 }
 
 function ChatTray({ messages = [], onSend, onClose }) {
@@ -517,9 +547,9 @@ function App() {
     {mode==='multi'&&<Multiplayer name={login.name} room={login.room} showPoints={showPoints} soundEnabled={soundEnabled} educationMode={false} club={club} onRules={rules} onLegends={legends}/>}
     <AnimatePresence>{modal==='settings'&&<Modal title="Make yourself at home." onClose={()=>setModal(null)}><label className="setting-row"><span>Card point values<small>A little arithmetic, taken care of.</small></span><input type="checkbox" checked={showPoints} onChange={e=>setShowPoints(e.target.checked)}/></label><label className="setting-row"><span>Table sounds & voice lines<small>The shuffle, the celebrations, the familiar voices.</small></span><input type="checkbox" checked={soundEnabled} onChange={e=>setSoundEnabled(e.target.checked)}/></label><label className="setting-row"><span>Education Mode<small>Buddy’s advice, when you play against the computer.</small></span><input type="checkbox" checked={educationMode} onChange={e=>setEducationMode(e.target.checked)}/></label><div className="setting-row"><span>The light<small>A mood for your table.</small></span><div className="segmented"><button aria-pressed={ambience==='evening'} onClick={()=>setAmbience('evening')}>Evening</button><button aria-pressed={ambience==='golden'} onClick={()=>setAmbience('golden')}>Golden hour</button></div></div><button className="text-button" onClick={legends}>Your club legends <Icon name="arrow"/></button></Modal>}
     {modal==='rules'&&<Modal title="The house rules." onClose={()=>setModal(null)}><Rules/></Modal>}
-    {modal==='legends'&&<Modal title="Legends of the table." onClose={()=>setModal(null)} className="legends-modal"><p className="muted">The old favourites are all here. New little rituals are waiting to be found.</p><div className="legends-progress"><span>{club.discovered.length} / {LEGENDS.length} discovered</span><span>♠ ♥ ♣ ♦</span></div><div className="legends-grid">{LEGENDS.map(l=>{const found=club.discovered.includes(l.id);return <button key={l.id} className={`legend-tile ${found?'found':''}`} disabled={!found} onClick={()=>club.celebrate(l.id)}>{found&&l.image?<img src={l.image} alt=""/>:<span>{found?l.symbol||'✦':'?'}</span>}<strong>{found?l.title:'A story to discover'}</strong><small>{found?'Tap to relive it':l.id==='espresso'?'Coffee is a ritual.':l.id==='club'?'The crest knows something.':'Keep playing. It’ll find you.'}</small></button>;})}</div></Modal>}
+    {modal==='legends'&&<Modal title="Legends of the table." onClose={()=>setModal(null)} className="legends-modal"><p className="muted">The old favourites are all here. New little rituals are waiting to be found.</p><div className="legends-progress"><span>{club.discovered.length} / {LEGENDS.length} discovered</span><span>♠ ♥ ♣ ♦</span></div><div className="legends-grid">{LEGENDS.map(l=>{const found=club.discovered.includes(l.id);return <button key={l.id} className={`legend-tile ${found?'found':''}`} disabled={!found} onClick={()=>{setModal(null);club.celebrate(l.id);}}>{found&&l.image?<img src={l.image} alt=""/>:<span>{found?l.symbol||'✦':'?'}</span>}<strong>{found?l.title:'A story to discover'}</strong><small>{found?'Tap to relive it':l.id==='espresso'?'Coffee is a ritual.':l.id==='club'?'The crest knows something.':'Keep playing. It’ll find you.'}</small></button>;})}</div></Modal>}
     {modal==='leave'&&<Modal title="Back to the club?" onClose={()=>setModal(null)}><p>{mode==='single'?'Your hand will be saved here for later.':'You’ll leave the live table. Choose your name and tap Play together to return.'}</p><div className="dialog-actions"><button onClick={()=>setModal(null)}>Stay at the table</button><button className="primary" onClick={()=>{setMode('lobby');setModal(null);}}>Back to the club</button></div></Modal>}</AnimatePresence>
-    <Celebration toast={club.toast}/>
+    <Celebration toast={club.toast} onDismiss={club.dismiss}/>
   </div></MotionConfig>;
 }
 createRoot(document.getElementById('root')).render(<App />);

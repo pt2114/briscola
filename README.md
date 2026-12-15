@@ -9,7 +9,7 @@ A private Italian card club for two old rivals. American suits, authentic 40-car
 - HTML/React controls with a real **Three.js** table: bevelled card meshes, bespoke canvas-textured faces and backs, shadows, textured felt, brass rail, an espresso cup and club chips. Card identity persists through hand → table → collection; hovering lifts and tilts the physical card. Vite loads the renderer separately after entering a game.
 - Solo as Pavel or Sid against a public-information-only computer opponent. Saved hands resume in the same browser; match records remain under the existing storage key.
 - One shared Pavel & Sid table with optional game links, chat, optional WebRTC voice, reconnectable seats and server-authoritative play. Opponent cards and draw order never leave the server.
-- All original photos and voice lines preserved. The Legends collection adds six discoveries: lucky club chips (seven taps), espresso, founding members, a three-trick streak, a low-trump heist and a 60–60 draw. Celebrations no longer block your next move.
+- All original photos and voice lines preserved. The Legends collection adds six discoveries: lucky club chips (seven taps), espresso, founding members, a three-trick streak, a low-trump heist and a 60–60 draw. Photo legends return as full-screen visual moments with the original voice clips. Tap anywhere or press Escape to return immediately; otherwise they fade after 4.5 seconds. Non-photo discoveries remain compact.
 - Larger high-contrast rank/suit indices and optional point labels and Buddy’s coaching, keyboard 1/2/3, focus-managed dialogs and reduced-motion support. The sound toggle covers both effects and recorded celebration voices; call mute is separate.
 
 ## Why Three.js

@@ -55,3 +55,18 @@
 
 .card[data-suit] .corner{color:var(--suit-ink)}
 .card[data-suit]:hover{background:linear-gradient(145deg,#fffdf6,#f1eddf)}
+
+/* Original photo legends deserve the whole screen, not a thumbnail. */
+.legend-takeover{position:fixed;inset:0;z-index:200;isolation:isolate;overflow:hidden;background:#090b0c;color:#fff8e9}
+.legend-atmosphere{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(30px) brightness(.3);z-index:-1}
+.legend-portrait{display:block;width:100%;height:100%;object-fit:cover;object-position:center 40%}
+.legend-caption{position:absolute;inset:auto 0 0;padding:100px 24px max(74px,calc(60px + env(safe-area-inset-bottom)));text-align:center;background:linear-gradient(transparent,#000b);pointer-events:none;text-shadow:0 2px 18px #000}
+.legend-caption h2{margin:0;font-family:var(--serif);font-size:clamp(36px,7vw,88px);line-height:1.05;color:#fff8e9}
+.legend-caption p{margin:12px auto 0;font-size:clamp(12px,2vw,18px);max-width:560px;line-height:1.5}
+.legend-dismiss{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;padding:0;background:transparent;color:#fff8e9;cursor:pointer;display:flex;align-items:flex-end;justify-content:center}
+.legend-dismiss:hover,.legend-dismiss:active{background:transparent;transform:none}
+.legend-dismiss:focus-visible{outline:3px solid #e9cd8e;outline-offset:-8px}
+.legend-dismiss span{margin-bottom:max(22px,env(safe-area-inset-bottom));font-size:11px;letter-spacing:.06em;text-shadow:0 1px 6px #000}
+@media(max-height:500px) and (orientation:landscape){.legend-caption{padding:40px 20px 50px}.legend-caption h2{font-size:36px}.legend-caption p{margin-top:6px;font-size:12px}.legend-dismiss span{margin-bottom:15px}}
+
+body:has(.legend-takeover){overflow:hidden}
