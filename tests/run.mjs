@@ -14,5 +14,5 @@ const server=spawn(process.execPath,['server/index.js'],{stdio:'inherit',env});
 try{
  let ready=false;for(let n=0;n<50;n++){try{ready=(await fetch(`${env.BRISCOLA_URL}/health`)).ok;}catch{}if(ready)break;await new Promise(r=>setTimeout(r,100));}
  if(!ready)throw Error('Test server did not start');
- for(const file of ['fullscreen-legends.mjs','three-scene.mjs','ui-smoke.mjs','multiplayer.mjs','multiplayer-ui.mjs','malformed-events.mjs'])await run(process.execPath,[`tests/${file}`],env);
+ for(const file of ['fullscreen-legends.mjs','three-scene.mjs','adventure-preview.mjs','ui-smoke.mjs','multiplayer.mjs','multiplayer-ui.mjs','malformed-events.mjs'])await run(process.execPath,[`tests/${file}`],env);
 }finally{server.kill();await new Promise(r=>server.exitCode!==null?r():server.once('exit',r));await rm(temp,{recursive:true,force:true});}

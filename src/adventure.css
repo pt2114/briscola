@@ -1,0 +1,239 @@
+/* Storybook adventure skin. The established responsive card/hit-target geometry
+   remains in styles.css; the renderer uses the same palette and silhouettes. */
+.adventure-game{
+  --cream:#f6f4db;--paper:#fff9e5;--ink:#263f46;--muted:#627776;
+  --gold:#e6ae49;--green:#287a6d;--red:#b33337;--line:#36595a30;
+  --serif:'DM Sans',sans-serif;
+  position:relative;isolation:isolate;background:linear-gradient(#c1e5e3 0%,#e4edce 70%,#b8d4a6 100%);color:var(--ink);
+}
+.world-backdrop{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.world-backdrop svg{width:100%;height:100%;display:block}
+.adventure-game h1,.adventure-game h2{font-weight:850;letter-spacing:-.055em}
+.adventure-game h3{font-weight:750}
+.adventure-game button:not(.card):not(.legend-dismiss){transition:background .15s,box-shadow .15s,translate .15s}
+.adventure-game button:focus-visible,.adventure-game select:focus-visible{outline-color:#ba5635}
+.adventure-game button.primary{border:2px solid #254c48;border-radius:13px;background:#327f68;color:#fff9dd;box-shadow:0 4px 0 #254c48,inset 0 2px 0 #ffffff30;font-weight:750}
+.adventure-game button.primary:hover{background:#3b9275;translate:0 -1px;box-shadow:0 5px 0 #254c48,inset 0 2px 0 #ffffff30}
+.adventure-game button.primary:active{translate:0 3px;box-shadow:0 1px 0 #254c48}
+.adventure-game .secondary{border:2px solid #6b7e67;border-radius:13px;background:#fff7d9;box-shadow:0 4px 0 #6b7e67;font-weight:700}
+.adventure-game .secondary:hover{background:#ffe7ac}
+.adventure-game .app-header{border-bottom:1px solid #36595a25;height:84px;position:relative}
+.adventure-game .brand-mark{background:#ffdc83;color:#334b48;border:2px solid #36595a;border-radius:16px;box-shadow:0 3px 0 #36595a;rotate:-5deg}
+.adventure-game .brand strong{font-weight:850;letter-spacing:-.04em;font-size:23px}
+.adventure-game .brand div>span{color:#537473;letter-spacing:.16em;font-size:8px;font-weight:750}
+.adventure-game .icon-button{background:#fff8e0c9;border:1.5px solid #36595a80;box-shadow:0 2px 0 #36595a50}
+.adventure-game .app-header nav{gap:12px}
+.adventure-game .app-header .text-button{font-weight:650}
+.adventure-game .lobby{padding-top:32px}
+.adventure-game .lobby-main{gap:48px;grid-template-columns:1fr 1.08fr;min-height:650px}
+.adventure-game .lobby-copy{padding-top:0}
+.adventure-game .club-tag{color:#496c65;font-size:9px;letter-spacing:.12em;margin-bottom:20px}
+.adventure-game .club-tag i{background:#3d916d;box-shadow:0 0 0 4px #ffffff60}
+.adventure-game .lobby h1{font-size:clamp(42px,4.6vw,68px);line-height:1.04;letter-spacing:-.065em;margin-bottom:20px;text-shadow:0 3px 0 #fff7db80}
+.adventure-game .lobby h1 em{display:inline-block;color:#327b6c;font-style:normal;font-weight:850;white-space:nowrap;font-size:.79em}
+.adventure-game .lobby-description{color:#4e6d6b;max-width:390px;font-size:15px;line-height:1.65;margin-bottom:23px}
+.adventure-game .together-card{background:#fff9e7;border:2px solid #4a6e60;border-radius:18px;padding:20px;box-shadow:0 5px 0 #4a6e602d;max-width:480px;margin-bottom:24px}
+.adventure-game .together-card .eyebrow{color:#74876c;font-size:8px}
+.adventure-game .join-heading{margin-bottom:17px}
+.adventure-game .join-heading h2{font-weight:850;font-size:26px;letter-spacing:-.04em}
+.adventure-game .join-heading>span{color:#a66b34;font-weight:800;font-size:28px}
+.adventure-game .together-fields select{background:#f1efd7;border:2px solid #a7b69a;border-radius:10px}
+.adventure-game .together-card p{font-size:11px;color:#627776;margin-top:15px}
+.adventure-game .solo-heading{font-size:8px;font-weight:750;color:#4d6c62;letter-spacing:.10em}
+.adventure-game .single-actions button{padding:13px 15px;min-height:68px;font-size:12px}
+.adventure-game .single-actions small{opacity:1;color:inherit;font-size:9px}
+.adventure-game .single-actions{gap:13px}
+.adventure-game .lobby-meta{color:#567467;font-weight:700;font-size:7px;margin-top:23px}
+.adventure-game .club-table-preview{background:#f9f5d8;border:2px solid #426d67;border-radius:30px;padding:9px;overflow:hidden;box-shadow:0 8px 0 #426d6733,0 24px 42px #396c5720;rotate:1deg}
+.world-label{display:flex;align-items:center;justify-content:space-between;font-size:8px;font-weight:800;letter-spacing:.13em;padding:12px 17px 15px;color:#54736a}
+.world-label b{color:#d39c36;font-size:17px}
+.adventure-world{width:100%;height:auto;display:block;border-radius:22px;border:1px solid #426d6740}
+.world-clouds{animation:cloud-drift 12s ease-in-out infinite alternate;transform-origin:center}
+.island-coins{animation:coin-bob 3s ease-in-out infinite}
+.hero-introductions{display:flex;align-items:center;justify-content:center;gap:25px;padding:18px 8px 12px;color:var(--ink)}
+.hero-introductions>div{display:flex;align-items:center;gap:10px}
+.hero-introductions b{font-size:15px;font-weight:800;display:block}
+.hero-introductions small{font-size:8px;color:#6e8277;display:block;margin-top:3px}
+.hero-introductions .avatar{width:43px;height:43px;border:2px solid #41625b;background:#ffe1a0;box-shadow:0 3px 0 #41625b25}
+.rivalry-symbol{font-size:26px;color:#c2904b;font-weight:600}
+.hero-portrait{display:block;width:100%;height:100%;overflow:visible}
+.adventure-world .hero-portrait{width:100px;height:100px}
+.adventure-game .avatar{overflow:hidden;border:2px solid #294f4c;background:#ffdf98}
+.adventure-game .avatar.sid{background:#c9e9ec;border-color:#294f4c}
+.adventure-game .lobby-footer{margin-top:20px;min-height:76px}
+.adventure-game .lobby-footer>span{color:#526c60;font-weight:700;letter-spacing:.07em}
+.adventure-game .lobby-footer .text-button{font-weight:750}
+/* In-game HUD: coin scores, hero medallions and an uncluttered playfield. */
+.adventure-game.at-play .app-header{height:68px}
+.adventure-game .match-bar{border:0;height:65px;margin-bottom:8px}
+.adventure-game .match-label{font-weight:800;letter-spacing:.08em}
+.adventure-game .live-dot{background:#387c65;box-shadow:0 0 0 3px #ffffff60}
+.adventure-game .scoreboard{gap:17px;background:#fff9e7;border:2px solid #527168;border-radius:18px;padding:5px 16px;box-shadow:0 3px 0 #52716830}
+.adventure-game .score-row{gap:11px}
+.adventure-game .score-row b{font-size:26px;font-weight:850;color:#263f46;letter-spacing:-.05em}
+.adventure-game .score-row span{color:#54736a;font-weight:700}
+.adventure-game .score-divider{color:#ba9755}
+.adventure-game .match-target{font-weight:800;letter-spacing:.06em}
+.adventure-game .game-grid{gap:24px}
+.adventure-game .felt,.adventure-game .felt.scene-ready{background:#438e7d;border:2px solid #2d4f4a;box-shadow:0 7px 0 #2d4f4a55,0 15px 30px #2d4f4a25;border-radius:30px;color:#fff5d6}
+.adventure-game .felt:not(.scene-ready){box-shadow:inset 0 0 0 8px #e4b777,inset 0 0 0 11px #30594e,0 7px 0 #2d4f4a55;background:radial-gradient(ellipse at 50% 42%,#569b83,#367a70)}
+.adventure-game .felt:not(.scene-ready):after{display:none}
+.adventure-game .felt:not(.scene-ready):before{border:2px dashed #d7ecc738}
+.adventure-game .nameplate,.adventure-game .scene-ready .nameplate{border:1.5px solid #254f4a;background:#265c53;border-radius:25px;padding:5px 12px 5px 5px;backdrop-filter:none;box-shadow:0 3px 0 #234b4938}
+.adventure-game .nameplate.active{background:#1e5a4f;border-color:#ffe2a0}
+.adventure-game .nameplate>div>b{font-size:12px;font-weight:800;color:#fff8e2}
+.adventure-game .nameplate>div>span{color:#d5e5c9;font-size:8px}
+.adventure-game .turn-dot{width:6px;height:6px}
+.adventure-game .nameplate.active .turn-dot{background:#ffe39c;box-shadow:0 0 0 4px #ffdf9919}
+.adventure-game .your-hand{flex-shrink:0}
+.adventure-game .turn-banner,.adventure-game .scene-ready .turn-banner{font-weight:750;text-shadow:none;color:#fff7da;background:#234d4699;border:1px solid #edf3c82b;border-radius:20px;padding:5px 12px;min-height:25px}
+.adventure-game .turn-banner i.ready{background:#ffe09a;width:6px;height:6px}
+.adventure-game .table-invitation>small{color:#f8efcc;font-weight:750;letter-spacing:.12em}
+.adventure-game .stock-area>small,.adventure-game .scene-ready .stock-area>small{color:#e7efd6;font-weight:700}
+.adventure-game .stock-stack>span{background:#ffdc7e;color:#2d4d47;border:1.5px solid #395a4a;font-weight:800;box-shadow:0 2px 0 #30574860}
+.adventure-game .table-sidebar{background:#fff8dfeb;border:2px solid #567362;border-radius:23px;padding:23px 20px 12px;box-shadow:0 5px 0 #56736225}
+.adventure-game .sidebar-heading .eyebrow{color:#758569;font-weight:750}
+.adventure-game .sidebar-heading h2{font-size:26px;line-height:1.05;margin-bottom:23px}
+.adventure-game .rival strong{font-weight:850}
+.adventure-game .rival .avatar{width:36px;height:36px;border:1.5px solid #36595a}
+.adventure-game .rival b{font-weight:800}
+.adventure-game .score-track{height:7px;background:#e0e5c8;border:1px solid #a4b79b}
+.adventure-game .score-track>i{background:#e9b647;box-shadow:inset 0 2px 0 #ffe4a4}
+.adventure-game .rival>small,.adventure-game .record-summary{color:#6a7b68}
+.adventure-game .last-trick p{color:#526e63}
+.adventure-game .table-note p{font-size:16px;font-style:normal;font-weight:650;color:#607b65}
+.adventure-game .table-actions{padding-top:8px;gap:8px;min-height:64px}
+.adventure-game .table-actions button{background:#fff8dfc9;border:1.5px solid #5e7b66;border-radius:11px;box-shadow:0 2px 0 #5e7b6630;font-weight:700}
+.adventure-game .table-actions button:hover{background:#fff3bb}
+.adventure-game .actions-left{gap:8px}
+.adventure-game .stacked-reaction{color:#85602e}
+.adventure-game .scene-ready .card.recommended{outline:3px solid #ffe18d}
+.adventure-game .card:not(.back){background:#fff9e7;border:2px solid #263f46;box-shadow:0 3px 0 #263f4660,0 7px 12px #193d4230;border-radius:9px}
+.adventure-game .card:after{border:0}
+.adventure-game .card.back{background:#eab55a;border:2px solid #254f4a;border-radius:9px}
+.adventure-game .back-frame{border:0;background:repeating-linear-gradient(45deg,#327f70 0,#327f70 10px,#3d8a76 10px,#3d8a76 12px);color:#ffe09a;border-radius:5px}
+.adventure-game .back-frame:before{border:1.5px solid #edc471;border-radius:40%}
+.adventure-game .back-frame b{font-family:'DM Sans',sans-serif;font-weight:850}
+.adventure-game .card .points{color:#263f46;background:#f5dfa4;border-radius:7px}
+.adventure-game .scene-ready .card{border-color:transparent;box-shadow:none;background:transparent}
+.adventure-game .scene-ready .winner,.adventure-game .winner{background:#fff5d8;color:#263f46;border:3px solid #2e5550;box-shadow:0 6px 0 #173f43;border-radius:22px}
+.adventure-game .winner h2{font-weight:850}
+.adventure-game .winner p,.adventure-game .winner p span{color:#547467}
+.adventure-game .winner .eyebrow{color:#8d6c35}
+.adventure-game .winner-symbol{color:#bc882b}
+.adventure-game .winner .primary{background:#327f68;color:#fff9dd}
+/* The original full-screen photographs and audio remain untouched. */
+.adventure-game .modal{background:#fff9e7;border:2px solid #42655c;border-radius:24px;box-shadow:0 8px 0 #234c4340,0 25px 80px #193d4240}
+.adventure-game .modal-backdrop{background:#1d454f88;backdrop-filter:blur(5px)}
+.adventure-game .modal h2{font-weight:850}
+.adventure-game .setting-row{font-weight:650}
+.adventure-game .setting-row small{font-weight:400;color:#65796d}
+.adventure-game .legend-tile{border:2px solid #718a6e;border-radius:16px;box-shadow:0 3px 0 #718a6e30}
+.adventure-game .legend-tile.found{background:#fff0c3}
+.adventure-game .legend-tile>strong{font-weight:800}
+.adventure-game .legend-tile>small{color:#667a6b}
+.adventure-game .legend-tile>img{border:3px solid #edc26a}
+.adventure-game .club-toast{background:#fff4d0;border:3px solid #36564e;box-shadow:0 5px 0 #36564e70;border-radius:19px}
+.adventure-game .club-toast strong{font-weight:850;letter-spacing:-.04em}
+.adventure-game .club-toast p{color:#607262}
+.adventure-game .legend-caption h2{font-weight:900;letter-spacing:-.04em}
+.adventure-game .waiting-room h1{font-weight:850}
+.adventure-game .waiting-crest{background:#ffdc83;border:3px solid #36595a;border-radius:22px;color:#36595a;box-shadow:0 5px 0 #36595a40;width:95px;height:95px;padding-top:8px;rotate:-6deg}
+.adventure-game .waiting-room p{color:#4e6e64}
+.adventure-game.ambience-golden{background:linear-gradient(#f3d9ad,#f6e9c1 60%,#c4d6a5)}
+.adventure-game.ambience-golden .world-backdrop{filter:sepia(.18)}
+.adventure-game.ambience-golden .felt:not(.scene-ready){background:radial-gradient(ellipse,#89a06c,#5b825f)}
+@keyframes cloud-drift{from{translate:-4px 0}to{translate:6px 0}}
+@keyframes coin-bob{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@media(max-width:1100px){
+  .adventure-game .lobby-main{gap:30px;grid-template-columns:1fr 1fr}
+  .adventure-game .lobby h1{font-size:51px}
+  .adventure-game .single-actions{flex-direction:row}
+  .adventure-game .single-actions button{padding:11px;font-size:11px}
+  .adventure-game .single-actions small{font-size:8px}
+  .adventure-game .game-grid{gap:16px}
+  .adventure-game .table-sidebar{padding:18px 15px 10px}
+  .hero-introductions{gap:13px}
+}
+@media(max-width:760px){
+  .adventure-game .app-header{height:72px;padding:0 20px}
+  .adventure-game .brand strong{font-size:20px}
+  .adventure-game .brand div>span{font-size:7px;letter-spacing:.12em}
+  .adventure-game .app-header nav{gap:7px}
+  .adventure-game .lobby{padding:26px 20px 0}
+  .adventure-game .lobby-main{grid-template-columns:1fr;gap:26px;min-height:0}
+  .adventure-game .club-tag{font-size:8px;margin-bottom:17px}
+  .adventure-game .lobby h1{font-size:49px;line-height:1.04;margin-bottom:16px}
+  .adventure-game .lobby h1 br:first-child{display:block}
+  .adventure-game .lobby-description{font-size:13px;max-width:330px;margin-bottom:20px}
+  .adventure-game .together-card{padding:17px;border-radius:17px;margin-bottom:23px}
+  .adventure-game .join-heading{margin-bottom:13px}
+  .adventure-game .join-heading h2{font-size:25px}
+  .adventure-game .together-card p{font-size:10px}
+  .adventure-game .single-actions button{padding:13px 11px;font-size:12px;min-height:65px}
+  .adventure-game .club-table-preview{padding:7px;border-radius:25px;rotate:0deg;margin-top:0}
+  .world-label{padding:10px 12px 12px;font-size:7px}
+  .hero-introductions{gap:23px;padding-top:14px}
+  .adventure-game .lobby-footer{margin-top:28px}
+  .adventure-game.at-play .app-header{height:62px;padding:0 13px}
+  .adventure-game.at-play .brand strong{font-size:16px}
+  .adventure-game.at-play .brand div>span{font-size:6px}
+  .adventure-game.at-play .brand{gap:8px}
+  .adventure-game.at-play .app-header nav{gap:5px}
+  .adventure-game .match-bar{height:57px;margin-bottom:8px;padding:0 3px}
+  .adventure-game .scoreboard{padding:3px 9px;border-radius:14px;gap:9px}
+  .adventure-game .score-row{gap:6px}
+  .adventure-game .score-row b{font-size:22px}
+  .adventure-game .score-row span{font-size:10px}
+  .adventure-game .match-label{font-size:6px;max-width:65px;letter-spacing:.06em}
+  .adventure-game .match-target{font-size:6px;max-width:40px}
+  .adventure-game .felt,.adventure-game .felt.scene-ready{border-radius:23px;box-shadow:0 5px 0 #2d4f4a55}
+  .adventure-game .nameplate,.adventure-game .scene-ready .nameplate{padding:3px 9px 3px 3px;gap:7px}
+  .adventure-game .nameplate>div>b{font-size:10px}
+  .adventure-game .nameplate>div>span{font-size:7px}
+  .adventure-game .turn-banner{font-size:10px;padding:4px 10px;min-height:22px;margin-bottom:6px}
+  .adventure-game .table-actions{min-height:59px;padding-top:8px;gap:4px}
+  .adventure-game .actions-left{gap:5px}
+  .adventure-game .table-actions button{border-radius:9px;padding:6px 8px;font-size:10px;gap:4px}
+  .adventure-game .table-actions .voice-chat{padding:4px 0;min-height:30px}
+  .adventure-game .table-actions .voice-chat button{font-size:9px;padding:4px 7px}
+}
+@media(max-width:380px){
+  .adventure-game .lobby h1{font-size:42px}
+  .adventure-game .lobby{padding-left:17px;padding-right:17px}
+  .adventure-game .together-fields{grid-template-columns:80px 1fr;gap:9px}
+  .adventure-game .together-fields .primary{padding:10px;font-size:13px;gap:8px}
+  .adventure-game .single-actions button{font-size:10px}
+  .adventure-game .single-actions small{font-size:7px}
+  .hero-introductions{gap:13px}
+  .adventure-game .scoreboard{padding:3px 7px;gap:7px}
+}
+@media(max-height:740px) and (orientation:portrait){
+  .adventure-game .nameplate>div>span{font-size:6px}
+  .adventure-game .nameplate,.adventure-game .scene-ready .nameplate{padding:2px 8px 2px 3px}
+  .adventure-game .felt{grid-template-rows:minmax(90px,1fr) minmax(70px,1fr) 180px}
+  .adventure-game .turn-banner{font-size:9px;min-height:19px;padding:3px 8px;margin-bottom:6px}
+  .adventure-game .player.top{gap:8px}
+  .adventure-game .player.bottom{gap:6px;padding-bottom:13px}
+  .adventure-game .your-hand .card{--cw:72px;--ch:100px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  .adventure-game.at-play .app-header{height:48px}
+  .adventure-game .match-bar{height:37px;margin-bottom:6px}
+  .adventure-game .scoreboard{padding:1px 13px;border-radius:12px}
+  .adventure-game .score-row b{font-size:20px}
+  .adventure-game .score-divider{font-size:20px}
+  .adventure-game .table-actions{min-height:42px;padding-top:6px}
+  .adventure-game .table-actions button{min-height:30px;padding:4px 8px;font-size:9px}
+  .adventure-game .nameplate,.adventure-game .scene-ready .nameplate{padding:3px 8px 3px 3px;gap:5px}
+  .adventure-game .player.top .nameplate{padding:6px 10px;gap:4px}
+  .adventure-game .nameplate>div>b{font-size:10px}
+  .adventure-game .nameplate>div>span{font-size:6px}
+  .adventure-game .turn-banner{font-size:8px;min-height:18px;padding:3px 8px;margin:0}
+  .adventure-game .game-shell{height:calc(100svh - 48px)}
+}
+@media(prefers-reduced-motion:reduce){.world-clouds,.island-coins{animation:none}.adventure-game button{transition:none!important}}
+
+.trick-reward{position:absolute;z-index:4;left:50%;top:24%;translate:-50% 0;display:flex;align-items:center;gap:6px;pointer-events:none;background:#ffdf83;border:2px solid #36564e;border-radius:18px;box-shadow:0 3px 0 #36564e50;padding:5px 12px;color:#36564e;font-weight:850;font-size:17px}.trick-reward>span{color:#b67b2a}.trick-reward small{font-size:10px;margin-left:3px}
+@media(max-height:740px){.trick-reward{top:25%;font-size:13px;padding:3px 9px}.trick-reward small{font-size:8px}}
+@media(max-height:500px) and (orientation:landscape){.trick-reward{top:6%;left:48%}}

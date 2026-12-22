@@ -2,7 +2,13 @@
 
 [Play the club edition](https://briscola-6o8i.onrender.com)
 
-A private Italian card club for two old rivals. American suits, authentic 40-card Briscola rules, familiar voices and a deliberately unhurried table.
+A storybook card adventure for two old rivals. American suits, authentic 40-card Briscola rules, familiar voices and a deliberately unhurried table.
+
+## Briscola Adventures — December 22
+
+An original cartoon-adventure world, inspired by the warmth of console adventures without borrowing their characters or assets. Pavel’s sunny El Diablo island and Sid’s snowy Mr. Freeze island meet at one shared table. Custom SVG portraits echo Pavel’s Ace-of-Spades hat and Sid’s red winter hat and glasses. New illustrated lobby, painted Three.js table with toon-shaded props, outlined classic black/red cards, shield backs, coin-score HUD and brief trick-point pickups.
+
+All 18 existing discoveries, original full-screen photos and voice recordings, storage keys, game rules and the one-tap shared-table flow are preserved. The artwork is local, code-native SVG/canvas; no external asset requests or extra dependencies. Decorative motion respects reduced motion. The actual WebGL scene still sleeps when settled. Both light settings and the playable HTML fallback receive the new style.
 
 ## The club edition
 
