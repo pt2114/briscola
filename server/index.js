@@ -5,7 +5,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
-import { newGame, playCard, collectTrick } from '../src/briscola.js';
+import { playCard, collectTrick } from '../src/briscola.js';
+import { newSeriesGame, nextSeriesGame, settleSeries, addSeriesRecord } from '../src/series.js';
+import { reactionFor, REACTION_COOLDOWN } from '../src/reactions.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const recordsFile = process.env.BRISCOLA_RECORDS_FILE || path.resolve(__dirname, '../data/head-to-head-records.json');
@@ -31,6 +33,7 @@ function recordResult(game) {
     r.wins[winner] = (r.wins[winner] || 0) + 1;
     r.losses[loser] = (r.losses[loser] || 0) + 1;
   }
+  addSeriesRecord(r, game);
   records.set(key, r); game.recordedResultId = game.id; saveRecords();
 }
 function publicState(r, index) {
@@ -93,7 +96,7 @@ io.on('connection', socket => {
       seat.socketId = socket.id; seat.online = true;
     } else { seat = { name, token, socketId: socket.id, online: true }; r.players.push(seat); }
     socket.join(code); socket.data.room = code; r.touched = Date.now();
-    if (r.players.length === 2 && !r.game) r.game = newGame(r.players.map(p => p.name));
+    if (r.players.length === 2 && !r.game) r.game = newSeriesGame(r.players.map(p => p.name));
     emitRoom(r);
   });
   socket.on('play', (data) => {
@@ -109,7 +112,7 @@ io.on('connection', socket => {
       r.timer = setTimeout(() => {
         r.timer = null;
         if (r.game.id !== gameId) return;
-        r.game = collectTrick(r.game); recordResult(r.game); emitRoom(r);
+        r.game = settleSeries(collectTrick(r.game)); recordResult(r.game); emitRoom(r);
       }, 1150);
     }
   });
@@ -132,17 +135,20 @@ io.on('connection', socket => {
   socket.on('reaction', (data) => {
     if (!data || typeof data !== 'object') return;
     const { type } = data;
-    const m = membership(socket); if (!m || type !== 'stacked') return;
-    if (Date.now() - (socket.data.lastReaction || 0) < 1500) return;
-    socket.data.lastReaction = Date.now();
-    io.to(m.r.code).emit('reaction', { type, sender: m.player.name });
+    const m = membership(socket); if (!m || !m.r.game) return;
+    if (type !== 'stacked' && (type !== 'voice' || !reactionFor(m.player.name, data.reactionId))) return;
+    if (Date.now() - (m.player.lastReaction || 0) < REACTION_COOLDOWN) return;
+    m.player.lastReaction = Date.now();
+    io.to(m.r.code).emit('reaction', { type, ...(type === 'voice' ? { reactionId: data.reactionId } : {}), sender: m.player.name });
   });
-  socket.on('newGame', () => {
+  socket.on('newGame', (data) => {
     const m = membership(socket); if (!m || m.r.players.length !== 2 || !m.r.players.every(p => p.online)) return;
     const r = m.r;
+    // Two taps from the same result screen may advance the series only once.
+    if (data?.gameId && data.gameId !== r.game.id) return;
     if (Date.now() - (r.lastDeal || 0) < 1000) return;
     clearTimeout(r.timer); r.timer = null; r.lastDeal = Date.now(); r.touched = Date.now();
-    r.game = newGame(r.players.map(p => p.name)); emitRoom(r);
+    r.game = nextSeriesGame(r.game); emitRoom(r);
   });
   socket.on('disconnect', () => leave(socket));
 });
@@ -150,7 +156,7 @@ setInterval(() => {
   for (const [code, r] of rooms) if (!r.players.some(p => p.online) && Date.now() - r.touched > 6 * 60 * 60 * 1000) { clearTimeout(r.timer); rooms.delete(code); }
 }, 60000).unref();
 const distDir = path.resolve(__dirname, '../dist');
-app.get('/health', (req, res) => res.json({ status: 'ok', edition: 'club-2026', revision: 'phone-first-1' }));
+app.get('/health', (req, res) => res.json({ status: 'ok', edition: 'club-2026', revision: 'series-reactions-1' }));
 app.use(express.static(distDir));
 app.use((req, res, next) => {
   if (req.path.startsWith('/socket.io')) return next();

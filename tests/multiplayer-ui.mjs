@@ -13,13 +13,23 @@ try{
  for(const [name,viewport] of [['Pavel',{width:320,height:568}],['Sid',{width:390,height:844}]]){
   const context=await browser.newContext({viewport,isMobile:true,hasTouch:true,permissions:['microphone'],reducedMotion:'reduce'});
   const page=await context.newPage();pages.push(page);page.on('pageerror',e=>{errors.push(e.message);console.log('BROWSER ERROR',e.stack);});
-  await page.addInitScript(()=>{window.testMicTracks=[];const original=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);navigator.mediaDevices.getUserMedia=async constraints=>{const stream=await original(constraints);window.testMicTracks.push(...stream.getTracks());return stream;};});
+  await page.addInitScript(()=>{window.playedAudio=[];const originalPlay=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){window.playedAudio.push(this.src);return originalPlay.call(this);};window.testMicTracks=[];const original=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);navigator.mediaDevices.getUserMedia=async constraints=>{const stream=await original(constraints);window.testMicTracks.push(...stream.getTracks());return stream;};});
   await page.goto(baseURL,{waitUntil:'networkidle'});
   await page.getByLabel('Your seat').selectOption(name);
   assert.equal(await page.getByLabel('Room code').count(),0);await page.getByRole('button',{name:'Play together',exact:true}).click();
  }
  const [a,b]=pages;
  await Promise.all(pages.map(p=>p.locator('.your-hand .card').first().waitFor()));
+ await a.getByRole('button',{name:'Pavel reactions',exact:true}).tap();await a.getByRole('button',{name:'Pablo El Diablo!',exact:false}).tap();
+ await Promise.all(pages.map(p=>p.locator('.personal-reaction').filter({hasText:'Pablo El Diablo!'}).waitFor()));
+ for(const p of pages)assert((await p.evaluate(()=>window.playedAudio)).some(s=>s.includes('pablo-el-diablo')));
+ await a.getByRole('button',{name:'Mute sound',exact:true}).tap();
+ const mutedBefore=await a.evaluate(()=>window.playedAudio.length);
+ await b.getByRole('button',{name:'Sid reactions',exact:true}).tap();await b.getByRole('button',{name:'Mr. Freeze!',exact:false}).tap();
+ await Promise.all(pages.map(p=>p.locator('.personal-reaction').filter({hasText:'Mr. Freeze!'}).waitFor()));
+ assert.equal(await a.evaluate(()=>window.playedAudio.length),mutedBefore);
+ assert((await b.evaluate(()=>window.playedAudio)).some(s=>s.includes('mr-freeze')));
+ await a.getByRole('button',{name:'Enable sound',exact:true}).tap();
  await a.getByRole('button',{name:'Open chat'}).click();await a.getByRole('textbox',{name:'Message',exact:true}).fill(greeting);await a.getByRole('button',{name:'Send',exact:false}).click();
  await b.getByRole('button',{name:'Open chat'}).click();await b.getByText(greeting,{exact:true}).waitFor();
  await b.setViewportSize({width:390,height:400});

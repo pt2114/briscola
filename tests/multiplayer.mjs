@@ -33,6 +33,13 @@ try{
  assert.deepEqual(a.state.hands[0].map(c=>c.id),hand);
  a.socket.emit('chatMessage',{text:'A little friendly rivalry.'});await until(()=>b.state.chat.at(-1)?.text==='A little friendly rivalry.','chat');
  let reaction=false;b.socket.on('reaction',r=>reaction=r.type==='stacked');a.socket.emit('reaction',{type:'stacked'});await until(()=>reaction,'reaction');
+ const voiceEvents=[];b.socket.on('reaction',r=>voiceEvents.push(r));
+ // Cross-character and unknown IDs are ignored. Server derives the sender.
+ b.socket.emit('reaction',{type:'voice',reactionId:'diablo'});
+ b.socket.emit('reaction',{type:'voice',reactionId:'unknown'});await pause(100);assert.equal(voiceEvents.length,0);
+ b.socket.emit('reaction',{type:'voice',reactionId:'freeze',sender:'Pavel'});
+ await until(()=>voiceEvents.length===1,'personal reaction');assert.deepEqual(voiceEvents[0],{type:'voice',reactionId:'freeze',sender:'Sid'});
+ b.socket.emit('reaction',{type:'voice',reactionId:'stallion'});await pause(100);assert.equal(voiceEvents.length,1);
  const games=a.state.record.games;let plays=0;
  while(!a.state.winner){
   if(a.state.pendingTrick){await until(()=>!a.state.pendingTrick,'collect trick');continue;}
@@ -44,5 +51,11 @@ try{
  }
  assert.equal(plays,40);assert.equal(a.state.scores.reduce((x,y)=>x+y),120);assert.equal(a.state.record.games,games+1);
  a.socket.disconnect();a.socket.connect();await until(()=>a.socket.connected&&a.state.winner&&b.state.opponentOnline,'finished reconnect');await pause(100);assert.equal(a.state.record.games,games+1);
+ const series=a.state.series;assert.equal(series.wins.reduce((x,y)=>x+y),a.state.result.tie?0:1);
+ const finishedId=a.state.id;
+ a.socket.emit('newGame',{gameId:finishedId});b.socket.emit('newGame',{gameId:finishedId});
+ await until(()=>a.state.id!==finishedId&&a.state.id===b.state.id,'next series game');
+ assert.deepEqual(a.state.series.wins,series.wins);assert.equal(a.state.series.id,series.id);
+ const nextId=a.state.id;await pause(1100);b.socket.emit('newGame',{gameId:finishedId});await pause(100);assert.equal(a.state.id,nextId);
  console.log('PASS multiplayer: hidden hands/deck, seat guards, duplicate play, restart timer, reconnect/stale transport takeover, chat/reaction, complete 120-point game and single record.');
 }finally{clients.forEach(c=>c.socket.disconnect());}

@@ -8,7 +8,7 @@ const errors=[];
 const initial=newGame(['Pavel','Sid Computer'],1);
 const seed=playCard(initial,1,initial.hands[1][0].id);
 const boxes=page=>page.evaluate(()=>{
- const targets=[...document.querySelectorAll('.your-hand button,.table-actions button,.app-header button,.table-coffee,.table-chip')].filter(e=>e.getBoundingClientRect().width>0);
+ const targets=[...document.querySelectorAll('.your-hand button,.table-actions button,.app-header button,.table-coffee,.table-chip,.reaction-trigger')].filter(e=>e.getBoundingClientRect().width>0);
  return {overflow:document.documentElement.scrollHeight>innerHeight+1||document.documentElement.scrollWidth>innerWidth+1,targets:targets.map(e=>{const r=e.getBoundingClientRect();return {label:e.getAttribute('aria-label')||e.textContent,w:r.width,h:r.height,visible:r.x>=0&&r.right<=innerWidth&&r.y>=0&&r.bottom<=innerHeight,hit:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};})};
 });
 try{

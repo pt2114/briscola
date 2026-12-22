@@ -62,7 +62,7 @@ for(const [name,width,height] of [['desktop',1440,1000],['phone',390,844],['smal
    const records=await page.evaluate(()=>JSON.parse(localStorage.getItem('briscolaHeadToHeadRecords')));
    assert.equal(Object.values(records).reduce((n,r)=>n+r.games,0),n+1);
    await fits(page,'phone result');
-   if(n===0)await page.getByRole('button',{name:'One more hand',exact:false}).click();
+   if(n===0)await page.getByRole('button',{name:/Next game|Replay game|New match/,exact:false}).click();
   }
   await page.screenshot({path:'test-results/phone-result.png',fullPage:true});
  }

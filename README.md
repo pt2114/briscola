@@ -77,3 +77,13 @@ Pavel and Sid play only on phones. Portrait play prioritizes large non-overlappi
 Dynamic viewport sizing and safe-area padding accommodate browser chrome/home indicators. Modal sheets follow VisualViewport while typing, without disabling pinch zoom. The no-WebGL HTML game uses the same geometry. Full-screen photo/audio celebrations, classic black/red suits, saved state and the multiplayer protocol are unchanged.
 
 `tests/phone-first.mjs` exercises six touch layouts (320–430px portrait, landscape and fallback), minimum target dimensions/unobstructed taps, rotation, simulated safe areas, menu/redeal preservation and actual card play. Multiplayer UI checks now use two phone-sized touch contexts, including 320px with an active voice call and a reduced chat viewport. These are browser-emulation checks, not a claim of physical iPhone/Safari testing.
+
+## Best-of-three and personal reactions (December 22)
+
+Solo and online games are first to **two game wins**. Two lights under each name track match wins separately from current-game points. Ties replay the same numbered game. Opening seats alternate; a deliberate mid-game redeal keeps earned wins. Next game continues the series; New match resets it after a champion is crowned. Series metadata follows normal solo saves and live-room reconnects; settlement and next-game taps are idempotent. Existing server-restart persistence limits still apply.
+
+Tap your own character, or More → Your reactions, for four original personal voice clips. Both online players receive the reaction, each respecting their table-sound setting. A shared four-second cooldown covers voice reactions and Stacked. Manual reactions do not unlock discoveries or replace full-screen Easter eggs. If a phone blocks a fresh media element, playback falls back to the AudioContext unlocked when entering the table; mute/dismiss also cancel buffered playback.
+
+Both modes use the same shuffled 40-card deck, with no favorable dealing, mid-game swapping or target win rate. The active AI always chooses its highest-ranked public-information move, without looking at the opponent's cards or upcoming stock. Deliberate second-choice mistakes were removed at Pavel's request. This is a fixed heuristic opponent, not a claim of perfect play. Unused legacy full-information search code was removed.
+
+Added checks cover 2–0/2–1 series, tie replay, repeated settlement, inter-round reload, match records, next-game duplication, reaction identity/cooldown/mute, original audio calls, and 1,000 AI positions with hidden-card substitutions. Phone tests remain emulated Chromium, not physical Safari validation.
