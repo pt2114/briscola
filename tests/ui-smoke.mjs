@@ -44,6 +44,7 @@ for(const [name,width,height] of [['desktop',1440,1000],['phone',390,844],['smal
  await page.getByRole('button',{name:'Return to your unfinished game',exact:false}).click();
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('briscolaSavedGame')).id),id);
  // New game must be deliberate; cancel does not lose the hand.
+ if(await page.getByRole('button',{name:'More table options'}).isVisible())await page.getByRole('button',{name:'More table options'}).click();
  await page.getByRole('button',{name:'New game',exact:true}).click();
  await page.getByRole('button',{name:'Keep playing',exact:true}).click();
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('briscolaSavedGame')).id),id);

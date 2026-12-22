@@ -69,3 +69,11 @@ npm run test:multiplayer
 Ranks: A, 2, 3, 4, 5, 6, 7, J, Q, K. Strength: A > 3 > K > Q > J > 7 > 6 > 5 > 4 > 2. Points: A=11, 3=10, K=4, Q=3, J=2; all others zero. Any trump beats a non-trump; otherwise the higher card in the led suit wins. There is no requirement to follow suit. The trick winner draws first and leads next. The exposed trump is the last card drawn. The 20 tricks contain exactly 120 points; 60–60 is a draw.
 
 Personal assets remain in `public/`. Self-hosted DM Sans and DM Serif Display are under the SIL Open Font License; license texts are in `public/fonts/`.
+
+## Phone-first edition (December 22)
+
+Pavel and Sid play only on phones. Portrait play prioritizes large non-overlapping cards, a compact score strip and a single 44px-minimum touch toolbar. Chat and voice remain direct actions; More opens legends, last-trick information, rules and the guarded redeal. The espresso and lucky-chip rituals remain beside your hand. The shared-table entry is above the fold, with the illustrated world below it.
+
+Dynamic viewport sizing and safe-area padding accommodate browser chrome/home indicators. Modal sheets follow VisualViewport while typing, without disabling pinch zoom. The no-WebGL HTML game uses the same geometry. Full-screen photo/audio celebrations, classic black/red suits, saved state and the multiplayer protocol are unchanged.
+
+`tests/phone-first.mjs` exercises six touch layouts (320–430px portrait, landscape and fallback), minimum target dimensions/unobstructed taps, rotation, simulated safe areas, menu/redeal preservation and actual card play. Multiplayer UI checks now use two phone-sized touch contexts, including 320px with an active voice call and a reduced chat viewport. These are browser-emulation checks, not a claim of physical iPhone/Safari testing.

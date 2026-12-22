@@ -1,0 +1,131 @@
+/* Phone-first geometry. Native card buttons remain the renderer's hit targets. */
+.phone-more{display:none!important}
+.phone-table-summary{display:grid;gap:12px;padding:0 0 20px;line-height:1.5}
+.phone-table-summary>span{font-size:25px}.phone-table-summary small{opacity:.7}
+.phone-menu-actions{display:grid;gap:10px}.phone-menu-actions button{text-align:left;min-height:52px}
+@media(max-width:760px), (max-height:500px) and (pointer:coarse){
+  .adventure-game{--phone-top:env(safe-area-inset-top,0px);--phone-bottom:env(safe-area-inset-bottom,0px)}
+  .adventure-game.at-play{height:100dvh;min-height:0;overflow:hidden;padding-top:var(--phone-top)}
+  .adventure-game.at-play .app-header{height:52px;padding:0 max(10px,env(safe-area-inset-left));border:0}
+  .adventure-game .app-header .icon-button,.adventure-game .brand-mark{width:44px;height:44px;min-height:44px}
+  .adventure-game.at-play .brand-mark{width:44px;height:44px}
+  .adventure-game.at-play .brand strong{font-size:15px}
+  .adventure-game.at-play .brand div>span{font-size:6px;letter-spacing:.06em}
+  .adventure-game.at-play .app-header nav{gap:4px}
+  .adventure-game.at-play .app-header nav .text-button{width:44px;min-height:44px}
+  .adventure-game.at-play .app-header nav .text-button span{display:none}
+  .adventure-game .game-shell{height:calc(100dvh - 52px - var(--phone-top));min-height:0;padding:0 max(6px,env(safe-area-inset-right)) var(--phone-bottom) max(6px,env(safe-area-inset-left))}
+  .adventure-game .match-bar{height:44px;margin:0;padding:0 5px 5px;gap:6px}
+  .adventure-game .scoreboard{flex:1;justify-content:center;gap:14px;padding:1px 8px;border-radius:12px}
+  .adventure-game .score-row b{font-size:25px}.adventure-game .score-row span{font-size:12px}
+  .adventure-game .match-label{font-size:8px;max-width:60px;line-height:1.15;letter-spacing:0}
+  .adventure-game .match-target{font-size:8px;max-width:45px;letter-spacing:0}
+  .adventure-game .game-grid{display:flex;min-height:0}
+  .adventure-game .table-sidebar{display:none}
+  .adventure-game .felt,.adventure-game .felt.scene-ready{border-radius:20px;box-shadow:none;grid-template-columns:1fr;grid-template-rows:76px minmax(120px,1fr) auto}
+  .adventure-game .player.top{flex-direction:row;padding:12px 10px 0;gap:20px;justify-content:center}
+  .adventure-game .opponent-hand .card.small{--cw:36px;--ch:50px}
+  .adventure-game .nameplate,.adventure-game .scene-ready .nameplate{padding:3px 8px 3px 3px;gap:6px}
+  .adventure-game .nameplate>div>b{font-size:12px}.adventure-game .nameplate>div>span{font-size:8px}
+  .adventure-game .player.bottom{padding:6px 10px 12px;gap:8px;justify-content:flex-end}
+  .adventure-game .your-hand{gap:10px}
+  .adventure-game .your-hand .card{--cw:clamp(87px,28vw,124px);--ch:calc(var(--cw)*1.4)}
+  .adventure-game .player.bottom .nameplate{margin-top:0}
+  .adventure-game .player.bottom .nameplate>div>span{display:none}
+  .adventure-game .player.bottom .avatar{width:24px;height:24px}
+  .adventure-game .turn-banner,.adventure-game .scene-ready .turn-banner{font-size:12px;padding:6px 12px;min-height:29px;margin:0 0 4px;max-width:100%}
+  .adventure-game .played .card{--cw:clamp(74px,22vw,98px);--ch:calc(var(--cw)*1.4)}
+  .adventure-game .played-cards{padding-left:76px;gap:12px;min-height:0}
+  .adventure-game .stock-area{left:17px;gap:7px}
+  .adventure-game .stock-cards{width:64px;height:83px}
+  .adventure-game .stock-area .card.small{--cw:49px;--ch:69px}
+  .adventure-game .stock-stack{left:0;top:-20px;transform:rotate(-4deg)}
+  .adventure-game .trump-card{left:13px;top:13px;z-index:3;transform:rotate(8deg)}
+  .adventure-game .stock-stack>span{top:-10px;left:2px;width:24px;height:24px;font-size:10px}
+  .adventure-game .stock-area>small{font-size:8px}
+  .adventure-game .table-coffee,.adventure-game .table-chip{top:auto;bottom:8px;width:44px;height:44px}
+  .adventure-game .table-coffee{left:17px}.adventure-game .table-chip{right:17px}
+  .adventure-game .table-invitation,.adventure-game .scene-ready .table-invitation{transform:none;padding:0}
+  .adventure-game .table-invitation>small{font-size:10px}
+  .adventure-game .trick-reward{top:80px;font-size:15px;padding:4px 10px}
+  .adventure-game .table-actions{flex-wrap:nowrap;gap:6px;min-height:58px;padding:6px 2px;align-items:center}
+  .adventure-game .actions-left{gap:6px;flex-shrink:0}
+  .adventure-game .table-actions button{min-width:44px;min-height:44px;font-size:12px;padding:8px 10px;gap:5px;white-space:nowrap}
+  .adventure-game .table-actions .legends-action,.adventure-game .table-actions>.new-game{display:none}
+  .adventure-game .table-actions .phone-more{display:flex!important;margin-left:auto}
+  .adventure-game .table-actions .voice-chat{order:0;width:auto;min-height:44px;padding:0;gap:5px;flex:1;justify-content:center}
+  .adventure-game .voice-idle .voice-status{display:none}
+  .adventure-game .voice-chat:not(.voice-idle){position:relative}
+  .adventure-game .voice-chat:not(.voice-idle) .voice-status,.adventure-game .voice-chat small{position:absolute;bottom:calc(100% + 10px);right:0;z-index:10;background:#fff8df;border:1px solid #527168;border-radius:10px;padding:8px;white-space:normal;width:max-content;max-width:230px;color:#263f46;font-size:12px}
+  .adventure-game .voice-chat small{bottom:calc(100% + 48px)}
+  .adventure-game .table-actions:has(.voice-chat) .stacked-reaction span{display:none}
+  .adventure-game .table-actions:has(.voice-chat) .stacked-reaction{width:44px;justify-content:center}
+  .adventure-game .table-actions:has(.voice-chat) .phone-more span{display:none}
+  .adventure-game .table-actions:has(.voice-chat) .phone-more{min-width:44px;justify-content:center}
+  .adventure-game .winner{margin-left:66px;padding:10px;max-width:calc(100% - 80px)}
+  .adventure-game .winner h2{font-size:21px}.adventure-game .winner-symbol{display:none}
+  .adventure-game .winner .primary{min-height:44px;font-size:12px}
+  /* Compact lobby: your shared table comes before the decorative world. */
+  .adventure-game .lobby{padding:14px 16px 0}
+  .adventure-game .club-tag,.adventure-game .lobby-description,.adventure-game .lobby-meta{display:none}
+  .adventure-game .lobby h1{font-size:32px;line-height:1.1;margin:0 0 16px}
+  .adventure-game .lobby h1 br:first-child{display:none}
+  .adventure-game .lobby h1 em{font-size:.7em;display:block;margin-top:4px}
+  .adventure-game .together-card{padding:14px;margin-bottom:18px;max-width:none}
+  .adventure-game .together-card .join-heading{margin-bottom:9px}
+  .adventure-game .join-heading h2{font-size:24px}
+  .adventure-game .together-card p{font-size:11px;margin-top:12px}
+  .adventure-game .single-actions button{min-height:54px}
+  .adventure-game .single-actions small{font-size:9px}
+  .adventure-game .lobby-main{gap:20px}
+  .adventure-game .club-table-preview{max-width:420px;margin:auto;width:100%}
+  .adventure-game .adventure-world{max-height:200px;object-fit:cover}
+  .adventure-game .lobby-footer{margin-top:16px;padding:14px 0}
+  .adventure-game .lobby-footer>span{display:none}
+  /* Sheets stay above the home indicator and follow the on-screen keyboard. */
+  .adventure-game .modal-backdrop{align-items:flex-end;padding:8px max(8px,env(safe-area-inset-right)) max(8px,var(--phone-bottom)) max(8px,env(safe-area-inset-left));height:var(--visual-height,100dvh);top:var(--visual-top,0px);bottom:auto}
+  .adventure-game .modal{max-height:calc(var(--visual-height,100dvh) - 24px);padding:20px;border-radius:24px 24px 16px 16px;width:100%}
+  .adventure-game .modal-header{margin-bottom:18px}.adventure-game .modal-header .icon-button{min-height:44px;width:44px;height:44px}
+  .adventure-game .chat-modal{display:flex;flex-direction:column}
+  .adventure-game .chat-messages{min-height:70px;flex:1;max-height:40dvh}
+  .adventure-game .chat-form{flex-shrink:0}.adventure-game .chat-form input{font-size:16px;min-height:48px}
+}
+@media(max-width:760px) and (max-height:650px) and (orientation:portrait){
+  .adventure-game .felt,.adventure-game .felt.scene-ready{grid-template-rows:64px minmax(100px,1fr) auto}
+  .adventure-game .your-hand .card{--cw:clamp(87px,25vw,99px)}
+  .adventure-game .player.bottom{gap:5px;padding-bottom:8px}
+  .adventure-game .player.top{padding-top:6px}
+  .adventure-game .turn-banner,.adventure-game .scene-ready .turn-banner{font-size:11px;min-height:26px;padding:5px 9px}
+  .adventure-game .trick-reward{top:66px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  .adventure-game .felt,.adventure-game .felt.scene-ready{grid-template-columns:120px minmax(0,1fr) 295px;grid-template-rows:1fr}
+  .adventure-game .player.top{flex-direction:column;gap:12px;padding:8px}
+  .adventure-game .player.top .nameplate{flex-direction:row}
+  .adventure-game .player.bottom{justify-content:center;padding:8px;gap:5px}
+  .adventure-game .your-hand .card{--cw:82px;--ch:115px}
+  .adventure-game .played .card{--cw:65px;--ch:91px}
+  .adventure-game .stock-area{left:0}.adventure-game .played-cards{padding-left:55px;gap:8px}
+  .adventure-game .table-coffee,.adventure-game .table-chip{display:none}
+  .adventure-game .turn-banner,.adventure-game .scene-ready .turn-banner{font-size:10px;min-height:24px;padding:4px 8px}
+  .adventure-game .trick-reward{top:6%;left:42%}
+}
+
+@media(max-width:380px){
+  .adventure-game .table-actions:has(.voice-chat) button[aria-label="Open chat"]{width:44px;justify-content:center}
+  .adventure-game .table-actions:has(.voice-chat) button[aria-label="Open chat"] span{display:none}
+  .adventure-game .table-actions .voice-chat button{padding:7px;font-size:11px}
+}
+@media(max-height:500px) and (orientation:landscape) and (pointer:coarse){
+  .adventure-game.at-home .app-header{height:52px}
+  .adventure-game .lobby h1{font-size:25px;margin-bottom:10px}
+  .adventure-game .lobby h1 em{display:inline;margin-left:10px}
+  .adventure-game .lobby-main{grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+  .adventure-game .together-card{margin-bottom:12px}
+  .adventure-game .together-card p{display:none}
+  .adventure-game .club-table-preview{margin-top:10px}
+}
+@media(max-width:760px), (max-height:500px) and (pointer:coarse){
+  .adventure-game .voice-chat.voice-connected .voice-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .adventure-game .voice-connected button:first-of-type:before{content:'';width:6px;height:6px;border-radius:50%;background:#287a6d;flex-shrink:0}
+}

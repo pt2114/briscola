@@ -150,7 +150,7 @@ export function createTableScene(host){
       const index=inHand?[...el.closest('.your-hand').children].indexOf(el.parentElement):opponent?Number(key.split('-')[1]):0;
       const total=inHand?root.querySelectorAll('.your-hand .card').length:opponent?root.querySelectorAll('.opponent-hand .card').length:1;
       const selected=hover===el&&!el.disabled;
-      item.target={x:pos.x,y:pos.y+(selected?13:0),z:inHand?(selected?48:25):played?19:opponent?18:trump?9:16,w:pos.w,h:pos.h,rx:inHand?(selected?.03:.10):opponent?-.08:0,ry:selected?(index-(total-1)/2)*-.06:0,rz:inHand||opponent?-(index-(total-1)/2)*.065:trump?-.16:played?(el.closest('.from-top')?.1:-.08):0};
+      item.target={x:pos.x,y:pos.y+(selected?13:0),z:inHand?(selected?48:25):played?19:opponent?18:trump?(width<500?21:9):16,w:pos.w,h:pos.h,rx:inHand?(selected?.03:.10):opponent?-.08:0,ry:selected?(index-(total-1)/2)*-.06:0,rz:inHand||opponent?-(index-(total-1)/2)*.065:trump?-.16:played?(el.closest('.from-top')?.1:-.08):0};
       if(trump&&el.closest('.drawn'))item.target.z=5;
     }
     for(const [key,item]of objects)if(!present.has(key)&&!item.leaving){item.leaving=true;item.departAt=performance.now();const bottom=root.dataset.collect!=='top';item.target={...item.target,x:width*(bottom?.38:-.38),y:height*(bottom?-.38:.38),z:8,rx:0,ry:0,rz:bottom?-.25:.25,w:item.kind==='played'?35:5,h:item.kind==='played'?48:7};}

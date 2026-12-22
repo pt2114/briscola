@@ -6,10 +6,12 @@ const chrome='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const browser=await chromium.launch({...(fs.existsSync(chrome)?{executablePath:chrome}:{}),headless:true,args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream']});
 
 const pages=[],errors=[];
+const greeting=`See you at the table, Sid. ${Date.now()}`;
+const reply=`Phone reply. ${Date.now()}`;
 fs.mkdirSync('test-results',{recursive:true});
 try{
- for(const [name,viewport] of [['Pavel',{width:1440,height:1000}],['Sid',{width:390,height:844}]]){
-  const context=await browser.newContext({viewport,permissions:['microphone'],reducedMotion:'reduce'});
+ for(const [name,viewport] of [['Pavel',{width:320,height:568}],['Sid',{width:390,height:844}]]){
+  const context=await browser.newContext({viewport,isMobile:true,hasTouch:true,permissions:['microphone'],reducedMotion:'reduce'});
   const page=await context.newPage();pages.push(page);page.on('pageerror',e=>{errors.push(e.message);console.log('BROWSER ERROR',e.stack);});
   await page.addInitScript(()=>{window.testMicTracks=[];const original=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);navigator.mediaDevices.getUserMedia=async constraints=>{const stream=await original(constraints);window.testMicTracks.push(...stream.getTracks());return stream;};});
   await page.goto(baseURL,{waitUntil:'networkidle'});
@@ -18,17 +20,26 @@ try{
  }
  const [a,b]=pages;
  await Promise.all(pages.map(p=>p.locator('.your-hand .card').first().waitFor()));
- await a.getByRole('button',{name:'Open chat'}).click();await a.getByRole('textbox',{name:'Message',exact:true}).fill('See you at the table, Sid.');await a.getByRole('button',{name:'Send',exact:false}).click();
- await b.getByRole('button',{name:'Open chat'}).click();await b.getByText('See you at the table, Sid.',{exact:true}).waitFor();
+ await a.getByRole('button',{name:'Open chat'}).click();await a.getByRole('textbox',{name:'Message',exact:true}).fill(greeting);await a.getByRole('button',{name:'Send',exact:false}).click();
+ await b.getByRole('button',{name:'Open chat'}).click();await b.getByText(greeting,{exact:true}).waitFor();
+ await b.setViewportSize({width:390,height:400});
+ await b.getByRole('textbox',{name:'Message',exact:true}).focus();
+ await b.waitForTimeout(250);
+ assert(await b.getByRole('textbox',{name:'Message',exact:true}).evaluate(el=>{const r=el.getBoundingClientRect();return r.y>=0&&r.bottom<=visualViewport.height;}),'chat stays above reduced keyboard viewport');
+ await b.getByRole('textbox',{name:'Message',exact:true}).fill(reply);await b.getByRole('button',{name:/Send/}).tap();
+ await a.getByText(reply,{exact:true}).waitFor();
+ await b.setViewportSize({width:390,height:844});
  for(const p of pages)await p.getByRole('button',{name:'Close',exact:true}).click();
  await a.getByRole('button',{name:'Start talking',exact:true}).click();await b.getByRole('button',{name:'Join',exact:true}).click();
- await Promise.all(pages.map(p=>p.getByText('Voice connected',{exact:true}).waitFor({timeout:20000})));
+ await Promise.all(pages.map(p=>p.locator('.voice-connected').waitFor({timeout:20000})));
  await a.getByRole('button',{name:'Mute',exact:true}).click();assert.equal(await a.evaluate(()=>window.testMicTracks.at(-1).enabled),false);
  await a.getByRole('button',{name:'Unmute',exact:true}).click();assert.equal(await a.evaluate(()=>window.testMicTracks.at(-1).enabled),true);
  for(const [i,p] of pages.entries()){
   const result=await p.evaluate(()=>({wide:document.documentElement.scrollWidth>innerWidth+1,clipped:[...document.querySelectorAll('.your-hand .card,.table-actions button')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&(r.right>innerWidth+1||r.bottom>innerHeight+1);}).length}));
   assert(!result.wide&&!result.clipped,`multiplayer ${i} layout: ${JSON.stringify(result)}`);
-  await p.screenshot({path:`test-results/multiplayer-${i===0?'desktop':'phone'}.png`,fullPage:true});
+  const targets=await p.locator('.table-actions button').evaluateAll(es=>es.filter(e=>e.getBoundingClientRect().width>0).map(e=>{const r=e.getBoundingClientRect();return {label:e.textContent,w:r.width,h:r.height,hit:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};}));
+  assert(targets.every(t=>t.w>=44&&t.h>=44&&t.hit),JSON.stringify(targets));
+  await p.screenshot({path:`test-results/multiplayer-${i===0?'small-phone':'phone'}.png`,fullPage:true});
  }
  await a.getByRole('button',{name:'Hang up',exact:true}).click();
  await b.getByRole('button',{name:'Start talking',exact:true}).waitFor();

@@ -10,6 +10,7 @@ import TableScene from './TableScene.jsx';
 import './table-scene.css';
 import { HeroPortrait, AdventureWorld, WorldBackdrop } from './AdventureArt.jsx';
 import './adventure.css';
+import './phone.css';
 
 const SHARED_TABLE = 'PAVEL-SID';
 const SERVER_URL = import.meta.env.VITE_BRISCOLA_SERVER || window.location.origin;
@@ -274,7 +275,7 @@ function VoiceChat({ socket }) {
 
   return <section className={`voice-chat voice-${status}`}>
     <audio ref={remoteAudioRef} autoPlay playsInline />
-    <span className="voice-status"><i />{label}</span>
+    <span className="voice-status" role="status" aria-live="polite"><i />{label}</span>
     {incoming && status !== 'connected' && <button disabled={status === 'connecting'} onClick={joinCall}>Join</button>}
     {!incoming && status !== 'connected' && <button disabled={status === 'connecting'} onClick={startCall}>Start talking</button>}
     {status === 'connected' && <button onClick={toggleMute}>{muted ? 'Unmute' : 'Mute'}</button>}
@@ -491,8 +492,8 @@ function GameTable({ game, setGame, mode, socket, showPoints, soundEnabled, educ
       {educationMode&&mode==='single'&&coach?<div className="coach-panel"><span className="eyebrow">BUDDY’S CORNER</span><h3>{coach.title}</h3><p>{coach.text}</p></div>:<div className="table-note"><span className="eyebrow">A LITTLE REMINDER</span><p>Aces and threes pay the bills.<br/>Trump keeps the peace.</p><button className="text-button" onClick={onRules}>The house rules <Icon name="arrow" size={15}/></button></div>}
       <button className="espresso" aria-label="Have an espresso" onClick={espresso}><Icon name="cup" size={26}/><span>Life’s short.<br/><b>Stay for another.</b></span></button></aside>
     </div>
-    <footer className="table-actions"><div className="actions-left"><button className="stacked-reaction" onClick={()=>mode==='multi'?socket.emit('reaction',{type:'stacked'}):club.celebrate('stacked')}>✦ <span>Stacked</span></button>{mode==='multi'&&<button aria-label="Open chat" onClick={()=>setPanel('chat')}><Icon name="chat"/><span>Chat {game.chat?.length?`· ${game.chat.length}`:''}</span></button>}{educationMode&&mode==='single'&&<button className="mobile-coach" onClick={()=>setPanel('coach')}><Icon name="book"/><span>Buddy</span></button>}<button className="legends-action" onClick={onLegends}>♠ <span>Legends</span></button></div>{mode==='multi'&&socket&&<VoiceChat socket={socket}/>}<button className="new-game" onClick={()=>game.winner?newDeal():setRestart(true)}><Icon name="refresh" size={16}/><span>New game</span></button></footer>
-    <AnimatePresence>{panel==='chat'&&<ChatTray messages={game.chat||[]} onSend={text=>socket.emit('chatMessage',{text})} onClose={()=>setPanel(null)}/ >}{panel==='coach'&&<Modal title="Buddy’s corner" onClose={()=>setPanel(null)}><h3>{coach?.title||'One card at a time.'}</h3><p>{coach?.text||'Your next tip appears when it’s your turn.'}</p></Modal>}{restart&&<Modal title="A fresh deal?" onClose={()=>setRestart(false)}><p>This ends the current game without recording a result. Your past wins stay safe.</p><div className="dialog-actions"><button onClick={()=>setRestart(false)}>Keep playing</button><button className="primary" onClick={newDeal}>Deal again</button></div></Modal>}</AnimatePresence>
+    <footer className="table-actions"><div className="actions-left"><button aria-label="Stacked" className="stacked-reaction" onClick={()=>mode==='multi'?socket.emit('reaction',{type:'stacked'}):club.celebrate('stacked')}>✦ <span>Stacked</span></button>{mode==='multi'&&<button aria-label="Open chat" onClick={()=>setPanel('chat')}><Icon name="chat"/><span>Chat {game.chat?.length?`· ${game.chat.length}`:''}</span></button>}{educationMode&&mode==='single'&&<button className="mobile-coach" onClick={()=>setPanel('coach')}><Icon name="book"/><span>Buddy</span></button>}<button className="legends-action" onClick={onLegends}>♠ <span>Legends</span></button></div>{mode==='multi'&&socket&&<VoiceChat socket={socket}/>}<button className="phone-more" onClick={()=>setPanel('more')} aria-label="More table options">••• <span>More</span></button><button className="new-game" onClick={()=>game.winner?newDeal():setRestart(true)}><Icon name="refresh" size={16}/><span>New game</span></button></footer>
+    <AnimatePresence>{panel==='more'&&<Modal title="Your table" className="table-menu" onClose={()=>setPanel(null)}><div className="phone-table-summary">{game.lastTrick?<><strong>{shortName(game.players[game.lastTrick.wonBy])} took the last trick · +{game.lastTrick.points}</strong><span>{game.lastTrick.cards.map(p=>`${p.card.rank}${p.card.suitSymbol}`).join('  ·  ')}</span></>:<strong>First to 61 points wins.</strong>}<small>{record.games||0} completed games</small></div><div className="phone-menu-actions"><button onClick={()=>{setPanel(null);onLegends();}}>♠ Club legends</button><button onClick={()=>{setPanel(null);onRules();}}>How to play</button><button onClick={()=>{setPanel(null);game.winner?newDeal():setRestart(true);}}>New game</button></div></Modal>}{panel==='chat' &&<ChatTray messages={game.chat||[]} onSend={text=>socket.emit('chatMessage',{text})} onClose={()=>setPanel(null)}/ >}{panel==='coach'&&<Modal title="Buddy’s corner" onClose={()=>setPanel(null)}><h3>{coach?.title||'One card at a time.'}</h3><p>{coach?.text||'Your next tip appears when it’s your turn.'}</p></Modal>}{restart&&<Modal title="A fresh deal?" onClose={()=>setRestart(false)}><p>This ends the current game without recording a result. Your past wins stay safe.</p><div className="dialog-actions"><button onClick={()=>setRestart(false)}>Keep playing</button><button className="primary" onClick={newDeal}>Deal again</button></div></Modal>}</AnimatePresence>
   </main>;
 }
 
@@ -525,6 +526,16 @@ function Multiplayer({name,room,...props}) {
 
 function App() {
   const [mode,setMode]=useState('lobby');
+  useEffect(()=>{
+    const viewport=window.visualViewport;
+    if(!viewport)return;
+    const update=()=>{
+      document.documentElement.style.setProperty('--visual-height',`${viewport.height}px`);
+      document.documentElement.style.setProperty('--visual-top',`${viewport.offsetTop}px`);
+    };
+    update();viewport.addEventListener('resize',update);viewport.addEventListener('scroll',update);
+    return ()=>{viewport.removeEventListener('resize',update);viewport.removeEventListener('scroll',update);};
+  },[]);
   const [showPoints,setShowPoints]=useState(()=>readStored('briscolaShowPoints',true));
   const [soundEnabled,setSoundEnabled]=useState(()=>readStored('briscolaSoundEnabled',true));
   const [educationMode,setEducationMode]=useState(()=>readStored('briscolaEducationMode',false));
@@ -544,7 +555,7 @@ function App() {
   const start=player=>{getAudioContext();setSingleGame(newGame(player==='sid'?['Sid','Pavel Computer']:['Pavel','Sid Computer']));setMode('single');};
   return <MotionConfig reducedMotion="user"><div className={`app adventure-game ${mode==='lobby'?'at-home':'at-play'} ambience-${ambience}`}>
     <WorldBackdrop/>
-    <header className="app-header"><div className="brand"><button className="brand-mark" aria-label="Club crest" onClick={()=>{crestClicks.current++;if(crestClicks.current%5===0)club.celebrate('club');}}>♠</button><div><strong>Pavel & Sid’s</strong><span>BRISCOLA ADVENTURES</span></div></div><nav>{mode!=='lobby'&&<button className="text-button" onClick={()=>setModal('leave')}><Icon name="back" size={16}/><span>The club</span></button>}<button className="header-rules text-button" onClick={rules}>House rules</button><button className="icon-button" aria-label={soundEnabled?'Mute sound':'Enable sound'} onClick={()=>{if(!soundEnabled)getAudioContext();setSoundEnabled(v=>!v);}}><Icon name={soundEnabled?'sound':'mute'}/></button><button className="icon-button" aria-label="Settings" onClick={()=>setModal('settings')}><Icon name="settings"/></button></nav></header>
+    <header className="app-header"><div className="brand"><button className="brand-mark" aria-label="Club crest" onClick={()=>{crestClicks.current++;if(crestClicks.current%5===0)club.celebrate('club');}}>♠</button><div><strong>Pavel & Sid’s</strong><span>BRISCOLA ADVENTURES</span></div></div><nav>{mode!=='lobby'&&<button className="text-button" aria-label="The club" onClick={()=>setModal('leave')}><Icon name="back" size={16}/><span>The club</span></button>}<button className="header-rules text-button" onClick={rules}>House rules</button><button className="icon-button" aria-label={soundEnabled?'Mute sound':'Enable sound'} onClick={()=>{if(!soundEnabled)getAudioContext();setSoundEnabled(v=>!v);}}><Icon name={soundEnabled?'sound':'mute'}/></button><button className="icon-button" aria-label="Settings" onClick={()=>setModal('settings')}><Icon name="settings"/></button></nav></header>
     {mode==='lobby'&&<Lobby onSingle={start} onMulti={(name,room)=>{getAudioContext();setLogin({name,room});setMode('multi');}} onRules={rules} onLegends={legends} hasSaved={hasSaved} onResume={()=>setMode('single')} club={club}/>}
     {mode==='single'&&<GameTable game={singleGame} setGame={setSingleGame} mode="single" showPoints={showPoints} soundEnabled={soundEnabled} educationMode={educationMode} club={club} onRules={rules} onLegends={legends} onNewGame={()=>setSingleGame(g=>newGame(g.players))}/>}
     {mode==='multi'&&<Multiplayer name={login.name} room={login.room} showPoints={showPoints} soundEnabled={soundEnabled} educationMode={false} club={club} onRules={rules} onLegends={legends}/>}

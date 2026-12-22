@@ -19,6 +19,8 @@ export function Icon({ name, size = 20 }) {
   };
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name] || paths.arrow}</svg>;
 }
+let openModalCount = 0;
+let originalBodyOverflow = '';
 export function Modal({ title, children, onClose, className = '' }) {
   const ref = useRef(null);
   const closeRef = useRef(onClose); closeRef.current = onClose;
@@ -33,10 +35,10 @@ export function Modal({ title, children, onClose, className = '' }) {
       if (e.shiftKey && (document.activeElement === first || document.activeElement === ref.current)) { e.preventDefault(); last?.focus(); }
       if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
     };
-    const old = document.body.style.overflow;
+    if(openModalCount++ === 0) originalBodyOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     document.addEventListener('keydown', key);
-    return () => { document.removeEventListener('keydown', key); document.body.style.overflow = old; before?.focus?.(); };
+    return () => { document.removeEventListener('keydown', key); if(--openModalCount === 0){document.body.style.overflow = originalBodyOverflow; if(before?.isConnected)before.focus?.({preventScroll:true});} };
   }, []);
   return <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
     <motion.section ref={ref} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} className={`modal ${className}`} initial={{ y: 22, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 15, opacity: 0 }} onClick={e => e.stopPropagation()}>
